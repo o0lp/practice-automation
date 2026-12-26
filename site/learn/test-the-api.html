@@ -1,0 +1,20 @@
+<!--{"title": "Test the API", "order": 8, "summary": "Check business rules quickly, below the page.",
+"quiz": [
+{"question": "You create an item and get status 201. What else do you check?", "options": ["Nothing, 201 means created", "That you can read it back with the right values", "That the page looks right"], "answer": 1, "why": "The status is what the server says. Reading it back shows what it did."},
+{"question": "A customer asks for someone else’s order. Which test is missing most often?", "options": ["That it is refused", "That it is fast", "That it returns JSON"], "answer": 0, "why": "Test what must not be possible, for each role."}],
+"tasks": ["Open the <a href=\"/api-docs\">API page</a> and try three routes by hand.", "Write tests for one resource: create, read, change, delete, and one bad request.", "Test a route that needs a token: without one, with a wrong one and with a right one."]}-->
+<p>API tests are fast, and they rarely fail for reasons that have nothing to do with the product. Most business rules belong here.</p>
+{{code:api-test}}
+<h2>What to check for each route</h2>
+<ul>
+<li><strong>It works.</strong> Status, the important fields, and what is saved afterwards.</li>
+<li><strong>It refuses bad input.</strong> A missing field, a wrong type, a value just past the limit. The message should say which field.</li>
+<li><strong>It protects.</strong> No token, an expired token, and a user without permission.</li>
+<li><strong>It handles missing things.</strong> An id that doesn’t exist.</li>
+<li><strong>It keeps its shape.</strong> Compare replies with the API description, so a renamed field is noticed before a customer notices.</li>
+</ul>
+<h2>API and browser together</h2>
+<p>Set up through the API, act in the browser, check in either. Each test uses the browser only for what needs a browser.</p>
+<h2>This toolkit for C#</h2>
+<p>Three free packages from the makers of this site shorten the code: <a href="https://github.com/o0lp/fetchly">Fetchly</a> sends requests, <a href="https://github.com/o0lp/softly">Softly</a> reports every failed check together, and <a href="https://github.com/o0lp/waitr">Waitr</a> waits for things that take time.</p>
+{{code:toolkit}}

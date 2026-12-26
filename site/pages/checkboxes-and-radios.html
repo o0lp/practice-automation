@@ -1,14 +1,14 @@
 <!--{"title": "Checkboxes and radio buttons", "category": "elements", "order": 2, "summary": "Checkboxes, a three-state parent, radio groups and a toggle switch.",
 "scenarios": ["Check and uncheck a box and assert its state.", "Check one topping and assert that the parent is indeterminate.", "Use the parent to check and clear every topping.", "Check that choosing one radio button clears the other.", "Turn the switch on with the keyboard."]}-->
 <div class="cards">
-<section class="card"><h2>Toppings</h2>
-<label class="choice"><input type="checkbox" id="all" data-testid="all-toppings"> All toppings</label>
-<div class="stack" id="toppings"><label class="choice"><input type="checkbox" value="Mushroom" data-testid="mushroom"> Mushroom</label><label class="choice"><input type="checkbox" value="Olive" data-testid="olive" checked> Olive</label><label class="choice"><input type="checkbox" value="Pepper" data-testid="pepper"> Pepper</label><label class="choice"><input type="checkbox" value="Truffle" data-testid="truffle" disabled> Truffle (sold out)</label></div>
+<section data-testid="toppings-section" class="card"><h2 data-testid="toppings-heading">Toppings</h2>
+<label data-testid="all-toppings-label" class="choice"><input type="checkbox" id="all" data-testid="all-toppings"> All toppings</label>
+<div class="stack" id="toppings"><label data-testid="mushroom-label" class="choice"><input type="checkbox" value="Mushroom" data-testid="mushroom"> Mushroom</label><label data-testid="olive-label" class="choice"><input type="checkbox" value="Olive" data-testid="olive" checked> Olive</label><label data-testid="pepper-label" class="choice"><input type="checkbox" value="Pepper" data-testid="pepper"> Pepper</label><label data-testid="truffle-label" class="choice"><input type="checkbox" value="Truffle" data-testid="truffle" disabled> Truffle (sold out)</label></div>
 <output data-testid="toppings-result"></output></section>
-<section class="card"><h2>Delivery</h2>
-<fieldset class="wide"><legend>Speed</legend><label class="choice"><input type="radio" name="speed" value="Standard" data-testid="standard" checked> Standard</label><label class="choice"><input type="radio" name="speed" value="Express" data-testid="express"> Express</label><label class="choice"><input type="radio" name="speed" value="Drone" data-testid="drone" disabled> Drone (coming soon)</label></fieldset>
+<section data-testid="delivery-section" class="card"><h2 data-testid="delivery-heading">Delivery</h2>
+<fieldset data-testid="speed-group" class="wide"><legend data-testid="speed-legend">Speed</legend><label data-testid="standard-label" class="choice"><input type="radio" name="speed" value="Standard" data-testid="standard" checked> Standard</label><label data-testid="express-label" class="choice"><input type="radio" name="speed" value="Express" data-testid="express"> Express</label><label data-testid="drone-label" class="choice"><input type="radio" name="speed" value="Drone" data-testid="drone" disabled> Drone (coming soon)</label></fieldset>
 <output data-testid="speed-result">Standard</output></section>
-<section class="card"><h2>Switch</h2>
+<section data-testid="switch-section" class="card"><h2 data-testid="switch-heading">Switch</h2>
 <div class="row"><button type="button" role="switch" aria-checked="false" aria-labelledby="switch-label" class="plain" data-testid="switch">Off</button><span id="switch-label">Email updates</span></div>
 <output data-testid="switch-result">Updates are off.</output></section>
 </div>

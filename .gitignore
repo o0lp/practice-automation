@@ -4,3 +4,13 @@ dist/
 .dev.vars
 playwright-report/
 test-results/
+
+# Made by the projects in examples/
+bin/
+obj/
+target/
+.venv/
+__pycache__/
+.pytest_cache/
+traces/
+screenshots/

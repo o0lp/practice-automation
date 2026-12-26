@@ -25,10 +25,10 @@ async function load() {
 
 function row(person) {
   const name = `${person.firstName} ${person.lastName}`;
-  const role = h('td', {}, person.role);
-  const edit = h('button', { type: 'button', class: 'quiet', 'aria-label': `Edit ${name}`, onclick: () => {
+  const role = h('td', { 'data-testid': 'cell-role' }, person.role);
+  const edit = h('button', { type: 'button', class: 'quiet', 'data-testid': 'edit-row', 'aria-label': `Edit ${name}`, onclick: () => {
     const input = h('input', { value: role.textContent, 'aria-label': `Role of ${name}`, 'data-testid': 'edit-role' });
-    const save = h('button', { type: 'button', class: 'quiet', onclick: async () => {
+    const save = h('button', { type: 'button', class: 'quiet', 'data-testid': 'save-row', onclick: async () => {
       const { ok, data } = await api(`/employees/${person.id}`, { method: 'PATCH', body: { role: input.value } });
       if (!ok) { say('grid-status', data.errors?.[0].message ?? data.detail); return; }
       say('grid-status', `Saved ${name}.`);
@@ -40,9 +40,9 @@ function row(person) {
     input.focus();
   } }, 'Edit');
   return h('tr', { 'data-id': person.id, 'data-testid': 'grid-row' },
-    h('td', {}, h('input', { type: 'checkbox', 'aria-label': `Select ${name}`, onchange: countSelected })), h('td', {}, name), h('td', {}, person.department), role,
-    h('td', { class: 'number' }, money(person.salary)), h('td', {}, person.startDate),
-    h('td', {}, h('div', { class: 'row' }, edit, h('button', { type: 'button', class: 'quiet', 'aria-label': `Delete ${name}`, onclick: () => { deleting = person; say('delete-name', name); byId('delete-dialog').showModal(); } }, 'Delete'))));
+    h('td', { 'data-testid': 'cell-select' }, h('input', { type: 'checkbox', 'data-testid': 'select-row', 'aria-label': `Select ${name}`, onchange: countSelected })), h('td', { 'data-testid': 'cell-name' }, name), h('td', { 'data-testid': 'cell-department' }, person.department), role,
+    h('td', { class: 'number', 'data-testid': 'cell-salary' }, money(person.salary)), h('td', { 'data-testid': 'cell-start-date' }, person.startDate),
+    h('td', { 'data-testid': 'cell-actions' }, h('div', { class: 'row' }, edit, h('button', { type: 'button', class: 'quiet', 'data-testid': 'delete-row', 'aria-label': `Delete ${name}`, onclick: () => { deleting = person; say('delete-name', name); byId('delete-dialog').showModal(); } }, 'Delete'))));
 }
 
 const boxes = () => $$('tbody input[type=checkbox]', byId('grid'));

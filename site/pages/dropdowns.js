@@ -7,7 +7,7 @@ const CITIES = { Canada: ['Montreal', 'Toronto', 'Vancouver'], Japan: ['Kyoto', 
 on('country', 'change', ({ target }) => {
   const town = byId('town');
   const cities = CITIES[target.value] ?? [];
-  town.replaceChildren(h('option', { value: '' }, cities.length ? 'Choose a city' : 'Choose a country first'), ...cities.map((city) => h('option', {}, city)));
+  town.replaceChildren(h('option', { value: '', 'data-testid': 'town-option' }, cities.length ? 'Choose a city' : 'Choose a country first'), ...cities.map((city) => h('option', { 'data-testid': 'town-option' }, city)));
   town.disabled = cities.length === 0;
   say('town-result', '');
 });
@@ -34,8 +34,8 @@ function close() {
 function choose(colour) { input.value = colour; say('colour-result', `You chose ${colour}.`); close(); }
 function open() {
   const matches = COLOURS.filter((colour) => colour.toLowerCase().includes(input.value.toLowerCase()));
-  list.replaceChildren(...matches.map((colour) => h('li', { role: 'option', id: `colour-${colour}`, onmousedown: (event) => { event.preventDefault(); choose(colour); } }, colour)));
-  if (!matches.length) list.append(h('li', {}, 'No colours match'));
+  list.replaceChildren(...matches.map((colour) => h('li', { role: 'option', 'data-testid': `colour-option-${colour}`, id: `colour-${colour}`, onmousedown: (event) => { event.preventDefault(); choose(colour); } }, colour)));
+  if (!matches.length) list.append(h('li', { 'data-testid': 'colour-no-match' }, 'No colours match'));
   list.hidden = false;
   input.setAttribute('aria-expanded', 'true');
   highlight(matches.length ? 0 : -1);

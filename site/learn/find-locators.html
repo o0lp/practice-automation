@@ -1,0 +1,37 @@
+<!--{"title": "Find locators", "order": 4, "script": true, "summary": "Choose locators that keep working when the page changes.",
+"quiz": [
+{"question": "Which locator is most likely to survive a redesign?", "options": ["div > div:nth-child(3) > button", ".btn-green", "[data-testid=\"checkout\"]"], "answer": 2, "why": "A test id has one job. Position and colour change whenever the design does."},
+{"question": "Five rows each have a Delete button. How do you press the right one?", "options": ["Take the third Delete button", "Find the row by its text, then the button inside it", "Give up on test ids"], "answer": 1, "why": "The order can change. The row’s own text says which one you mean."},
+{"question": "The button has no test id. What do you try first?", "options": ["Its role and visible name", "A long XPath copied from the browser", "Its generated id"], "answer": 0, "why": "That is how people find it. You can also ask the developers for a test id, or add it yourself."}],
+"tasks": ["Solve the five exercises above.", "Press “Inspect elements” on the <a href=\"/practice/todo-list\">To-do list</a> and compare the suggestions for a heading and a Delete button.", "Solve the <a href=\"/practice/locator-challenges\">Locator challenges</a>, where the test ids are missing."]}-->
+<p>A locator is how a test points at something on the page. Most tests that break for no good reason have a bad one.</p>
+<h2>The order to try them in</h2>
+<ol>
+<li><strong>Test id</strong>, such as <code>data-testid="checkout"</code>. It is there for tests, so nobody changes it by accident.</li>
+<li><strong>Role and name</strong>, such as the button “Check out”. It also proves that people who use a screen reader can find it. It breaks when the text changes or is translated.</li>
+<li><strong>Label or visible text.</strong> Good for form fields and messages.</li>
+<li><strong>CSS or XPath by structure.</strong> The last choice. If you need one, keep it short.</li>
+</ol>
+<p>Avoid positions (<code>nth-child(3)</code>), classes that describe looks (<code>btn-green</code>), generated ids (<code>input-8f3a</code>) and the long paths that a browser’s “Copy XPath” gives you.</p>
+{{code:locators}}
+<h2>Look at any element</h2>
+<p>Every page here has an “Inspect elements” button at the top. Press it, then point at something. It shows the test id, the role and name, how many elements match, and a locator for your language. In your own product, the browser’s developer tools show the same facts: right-click something and choose Inspect.</p>
+<h2>Try it</h2>
+<section class="card" data-testid="playground"><h3 data-testid="playground-title">Locator playground</h3>
+<p data-testid="playground-task" id="playground-task" role="status"></p>
+<div class="row" data-testid="playground-controls"><label for="playground-kind" data-testid="playground-kind-label">Kind</label><select id="playground-kind" data-testid="playground-kind"><option value="css" data-testid="playground-option">CSS</option><option value="xpath" data-testid="playground-option">XPath</option><option value="testid" data-testid="playground-option">Test id</option></select><button type="button" class="plain" id="playground-skip" data-testid="playground-skip">Next exercise</button></div>
+<div class="field wide"><label for="playground-input" data-testid="playground-input-label">Your locator</label><input id="playground-input" data-testid="playground-input" autocomplete="off" spellcheck="false" placeholder="[data-testid='order']"></div>
+<p class="notice" id="playground-result" data-testid="playground-result" role="status">Matches show up below while you type.</p>
+<div class="scroll wide"><table id="playground-page" data-testid="orders"><thead data-testid="orders-head"><tr data-testid="orders-header"><th data-testid="orders-header-customer">Customer</th><th data-testid="orders-header-status">Status</th><th data-testid="orders-header-action">Action</th></tr></thead><tbody data-testid="orders-body">
+<tr data-testid="order" class="r-81x"><td data-testid="order-customer">Ada</td><td data-testid="order-status">Paid</td><td data-testid="order-action"><button type="button" class="quiet" data-testid="open-order">Open</button></td></tr>
+<tr data-testid="order" class="r-17q"><td data-testid="order-customer">Ben</td><td data-testid="order-status">Late</td><td data-testid="order-action"><button type="button" class="quiet" data-testid="open-order">Open</button></td></tr>
+<tr data-testid="order" class="r-93b"><td data-testid="order-customer">Chen</td><td data-testid="order-status">Paid</td><td data-testid="order-action"><button type="button" class="quiet" data-testid="open-order">Open</button></td></tr>
+</tbody></table></div>
+</section>
+<h2>Agree on test ids with your developers</h2>
+<ul>
+<li>Name what the thing is, not how it looks: <code>cart-total</code>, not <code>big-number</code>.</li>
+<li>Use lower case with dashes, everywhere.</li>
+<li>Rows in a list share one id, such as <code>order</code>. Tests tell them apart by their text.</li>
+<li>Treat a test id like an API. Whoever renames one updates the tests in the same change.</li>
+</ul>

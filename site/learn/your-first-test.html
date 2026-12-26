@@ -1,0 +1,14 @@
+<!--{"title": "Write your first test", "order": 3, "summary": "Open a page, do one thing and check what happened.",
+"quiz": [
+{"question": "You click a button and the test ends. What did it prove?", "options": ["That the feature works", "Only that the button could be clicked", "Nothing at all"], "answer": 1, "why": "Without a check, the test passes even when the wrong thing happens."},
+{"question": "How do you know that a new test can catch a bug?", "options": ["It passes", "You have seen it fail for the right reason", "It has many steps"], "answer": 1, "why": "Change the expected text once and run it. A test that can’t fail is worth nothing."}],
+"tasks": ["Run the test below against <a href=\"/practice/buttons\">Buttons</a>.", "Break it on purpose and read the failure.", "Write a second test, for the double-click button."]}-->
+<p>Almost every test has three parts: get to the starting point, do one thing, check the result. Keep them apart with an empty line.</p>
+{{code:first-test}}
+<h2>Run it</h2>
+{{commands:run}}
+<p>While you write a test, run only that one and watch the browser. The tools hide the browser by default, which is faster, and each has a setting to show it.</p>
+<h2>Make it fail</h2>
+<p>Change “You clicked.” to something else and run the test again. The failure should tell you what the test expected, what it found and where. If you can’t tell what went wrong from the message alone, improve the test before you write the next one.</p>
+<h2>One reason to fail</h2>
+<p>Test one behaviour at a time. When a long test fails at step 3, you learn nothing about steps 4 to 20. Several checks are fine when they describe the same result.</p>

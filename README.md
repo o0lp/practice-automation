@@ -5,12 +5,14 @@
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
 
-A website and an API for practising test automation, with any tool that drives a browser or sends a request.
+Learn test automation and practise it: a course, a website and an API, for any tool that drives a browser or sends a request.
 
+- **A course in 12 lessons**, from an empty folder to full regression in a pipeline: planning, locators, waiting, page objects, test data, API tests, best practices and bug reports. The code comes in C#, Java, Python, TypeScript and JavaScript, for Playwright, Selenium and Cypress.
+- **An inspector on every page.** Point at an element to see its test id, role and name, and copy a locator for your language.
 - **60 web pages**, from text inputs and iframes to a whole shop, bank and hotel. Each one suggests what to test.
 - **88 API routes**: REST with paging and ETags, sign-in with tokens and one-time codes, GraphQL, SOAP, WebSocket, server-sent events, files, webhooks, rate limits and failures on demand.
 - **Private data for each test.** Send any id you like as the sandbox and parallel tests never collide.
-- **Made to be automated.** Stable `data-testid` values, a ready signal on every page, an OpenAPI document and a machine-readable list of pages.
+- **Made to be automated.** A stable `data-testid` on every element, a ready signal on every page, an OpenAPI document and a machine-readable list of pages.
 
 ## Run it yourself
 
@@ -45,9 +47,11 @@ These repositories pair well with it: [QA.Automation](https://github.com/o0lp/au
 - [Writing tests against the site](docs/writing-tests.md): sandboxes, users, locators and waiting.
 - [How it is built](docs/architecture.md): the parts and why they are the way they are.
 - [Deployment](docs/deployment.md): publishing to Cloudflare.
+- [Backlog](docs/backlog.md): what we plan to do next.
 - [Contributing](CONTRIBUTING.md): adding a page or an API route.
+- [Example projects](examples/README.md): the code from the course, ready to run.
 
-On a running site, `/guide` is the short version for visitors and `/api-docs` lists every route.
+On a running site, `/learn` is the course, `/guide` is the short version for visitors and `/api-docs` lists every route.
 
 ## License
 

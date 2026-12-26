@@ -1,0 +1,31 @@
+<!--{"title": "Grow to full regression", "order": 10, "script": true, "summary": "Turn a handful of tests into a suite that covers the whole product.",
+"quiz": [
+{"question": "What belongs in the smoke test?", "options": ["One of everything", "The few journeys that must work, in under five minutes or so", "The tests that never fail"], "answer": 1, "why": "It answers one question quickly: is this build worth testing further?"},
+{"question": "All pages have a test. Is the coverage complete?", "options": ["Yes", "No, it shows what you visited and not what you checked", "Only if they all pass"], "answer": 1, "why": "A list of pages finds gaps. Whether the checks are good still takes a review."}],
+"tasks": ["Mark your smoke tests and run only those.", "Fill in the tracker for one group of pages, then for the whole site.", "Write a test that fails when a page or API route has no test."]}-->
+<p>Smoke tests tell you within minutes whether a build works at all. Regression tests tell you whether anything that used to work has broken. It is the same project and the same tests. A label says which ones run when.</p>
+<div class="scroll"><table><thead><tr><th>Suite</th><th>What it holds</th><th>When it runs</th><th>Aim for</th></tr></thead><tbody>
+<tr><td>Smoke</td><td>The journeys that must never break</td><td>Every pull request and after every release</td><td>About 5 minutes</td></tr>
+<tr><td>Regression</td><td>Everything, smoke included</td><td>Every night and before a release</td><td>Under an hour</td></tr>
+</tbody></table></div>
+{{commands:run}}
+<h2>Grow in this order</h2>
+<ol>
+<li>Smoke tests for the top journeys from your plan. Put them in the pipeline now, not later.</li>
+<li>API tests for the business rules, permissions and bad input.</li>
+<li>Browser tests for the other journeys, most important first.</li>
+<li>One test for each bug you fix, so it can’t come back.</li>
+<li>Other browsers, phone sizes, accessibility and appearance, where your users need them.</li>
+</ol>
+<h2>Keep it fast</h2>
+<p>Run tests side by side. This works only when each test has its own data, so do that first.</p>
+{{code:parallel}}
+<h2>Know what is covered</h2>
+<p>Don’t keep the list by hand. This site describes itself in <a href="/catalog.json">/catalog.json</a> and <a href="/openapi.json">/openapi.json</a>, so a test can visit every page and a new page is never forgotten. Look for something similar in your product: a site map, a route table or an API description.</p>
+{{code:coverage}}
+<h2>Coverage tracker</h2>
+<section class="card" data-testid="tracker"><p data-testid="tracker-help">Tick what you have automated for this site. It is saved in this browser.</p>
+<p class="notice" id="tracker-total" data-testid="tracker-total" role="status">Loading the pages…</p>
+<div class="row" data-testid="tracker-controls"><label for="tracker-group" data-testid="tracker-group-label">Show</label><select id="tracker-group" data-testid="tracker-group"><option value="" data-testid="tracker-group-option">All pages</option></select><button type="button" class="plain" id="tracker-download" data-testid="tracker-download">Download as CSV</button></div>
+<div class="scroll wide"><table data-testid="tracker-table"><thead data-testid="tracker-head"><tr data-testid="tracker-header"><th data-testid="tracker-header-page">Page</th><th data-testid="tracker-header-tests">Suggested tests</th><th data-testid="tracker-header-smoke">Smoke</th><th data-testid="tracker-header-regression">Regression</th></tr></thead><tbody id="tracker-rows" data-testid="tracker-rows"></tbody></table></div>
+</section>

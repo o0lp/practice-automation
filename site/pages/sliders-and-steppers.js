@@ -38,5 +38,5 @@ step(0);
 
 on('paint', 'input', ({ target }) => { byId('swatch').style.background = target.value; say('paint-result', target.value); });
 
-$('#stars').append(...[1, 2, 3, 4, 5].map((stars) => h('label', { class: 'choice' },
+$('#stars').append(...[1, 2, 3, 4, 5].map((stars) => h('label', { class: 'choice', 'data-testid': `star-${stars}-label` },
   h('input', { type: 'radio', name: 'stars', value: stars, 'data-testid': `star-${stars}`, onchange: () => say('rating-result', `${stars} out of 5`) }), `${stars} ★`)));

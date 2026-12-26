@@ -1,0 +1,25 @@
+<!--{"title": "Set up a project", "order": 2, "summary": "Go from an empty folder to a test project that a team can share.",
+"quiz": [
+{"question": "Which files belong in Git?", "options": ["Everything in the folder", "Tests, page objects, settings and the list of packages", "Only the tests"], "answer": 1, "why": "Build output, downloaded packages and reports can be made again. Passwords never belong there."},
+{"question": "Where does the address of the test environment belong?", "options": ["In every test", "In one setting that an environment variable can change", "In a comment"], "answer": 1, "why": "The same tests then run on your computer, in the pipeline and against staging."}],
+"tasks": ["Choose your language and tool below and run the commands.", "Put the project in Git with a <code>.gitignore</code> before you add more.", "Write a README with the two commands a new colleague needs: install, and run the tests."]}-->
+<h2>Pick a language and a tool</h2>
+<p>Use the language your developers use. They can then read, review and fix the tests. For a new web project, Playwright waits by itself and keeps a recording of failures. Selenium suits teams that already have Selenium tests or need a wide choice of browsers. Cypress suits front-end teams that write JavaScript.</p>
+<h2>Create it</h2>
+{{commands:create}}
+<p>If your team has this site’s repository, you can also copy the finished <a href="https://github.com/o0lp/practice-automation/tree/main/examples">example project</a> for your language and start from there.</p>
+<h2>Give everything a place</h2>
+<pre data-testid="folder-layout" tabindex="0" role="region" aria-label="Folder layout">my-tests
+├── pages        What each page can do. No checks here.
+├── tests        What should happen. No locators here.
+├── (base)       What every test needs: browser, test data, clean-up
+├── (settings)   Address, number of parallel tests, reports
+└── README       How to install and run it</pre>
+<p>Your language decides the exact names. Java, for example, keeps all of it under <code>src/test/java</code>.</p>
+<h2>Decide these on the first day</h2>
+<ul>
+<li><strong>One setting for the address.</strong> The examples read <code>BASE_URL</code> and use your own computer when it isn’t set.</li>
+<li><strong>Fixed package versions.</strong> Everyone, and the pipeline, should run the same ones. Update them on purpose.</li>
+<li><strong>Secrets stay out.</strong> Read passwords from environment variables or the pipeline’s secret store.</li>
+<li><strong>Names that say what should happen.</strong> “A locked user sees why” tells you more than “Login test 3”.</li>
+</ul>

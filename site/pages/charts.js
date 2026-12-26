@@ -33,7 +33,7 @@ function draw() {
     pen.fillStyle = ink;
     pen.fillText(bar.day, bar.x + WIDTH / 2, BASE + 18);
   }
-  $('tbody', byId('chart-table')).replaceChildren(...bars().map(({ day, orders }) => h('tr', {}, h('td', {}, day), h('td', { class: 'number' }, String(orders)))));
+  $('tbody', byId('chart-table')).replaceChildren(...bars().map(({ day, orders }) => h('tr', { 'data-testid': 'chart-row' }, h('td', { 'data-testid': 'chart-day' }, day), h('td', { class: 'number', 'data-testid': 'chart-orders' }, String(orders)))));
 }
 on('canvas-chart', 'click', ({ offsetX, offsetY }) => {
   const bar = bars().find(({ x, y }) => offsetX >= x && offsetX <= x + WIDTH && offsetY >= y && offsetY <= BASE);

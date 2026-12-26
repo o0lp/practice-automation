@@ -1,37 +1,38 @@
 <!--{"title": "Guide", "summary": "How to write reliable tests against this site."}-->
 <div class="prose">
-<h1>Guide</h1>
+<h1 data-testid="guide-heading">Guide</h1>
 <p>Everything here is made up, so you can click, submit and delete freely. Never enter real passwords, card numbers or personal details.</p>
 
-<h2>Wait until a page is ready</h2>
+<h2 data-testid="wait-until-a-page-heading">Wait until a page is ready</h2>
 <p>When every control on a page responds, the page sets <code>data-ready="true"</code> on its <code>&lt;html&gt;</code> element. Playwright rarely needs it. It helps with Selenium.</p>
 
-<h2>Find elements</h2>
-<p>Labels, roles and visible text work well as locators. Controls also have a <code>data-testid</code>, which stays the same between releases. The pages under “Tricky locators” leave it out on purpose where that is the exercise.</p>
+<h2 data-testid="find-elements-heading">Find elements</h2>
+<p>Every element has a <code>data-testid</code>, which stays the same between releases. Press “Inspect elements” at the top of a page to see it and to copy a locator for your language. Labels, roles and visible text work well too. The buttons in <a href="/practice/locator-challenges">Locator challenges</a> have no test id until you ask for it, because finding them is the exercise.</p>
+<p>New to this? The <a href="/learn">course</a> explains it step by step.</p>
 
-<h2>Keep tests apart with a sandbox</h2>
+<h2 data-testid="keep-tests-apart-with-heading">Keep tests apart with a sandbox</h2>
 <p>The API keeps a separate copy of all data for each sandbox, so tests that run in parallel never see each other’s changes. Pick any id you like.</p>
-<ul>
-<li>In a browser, open any page with <code>?sandbox=my-test-1</code>. The site remembers it in a cookie and shows it at the bottom of each page.</li>
-<li>In an API client, send the header <code>X-Sandbox-Id: my-test-1</code>.</li>
+<ul data-testid="page-list">
+<li data-testid="page-item">In a browser, open any page with <code>?sandbox=my-test-1</code>. The site remembers it in a cookie and shows it at the bottom of each page.</li>
+<li data-testid="page-item">In an API client, send the header <code>X-Sandbox-Id: my-test-1</code>.</li>
 </ul>
 <p>Use the same id in both to set up data through the API and check it in the browser. <code>POST /api/sandbox/reset</code> puts the data back to how it started. We delete a sandbox’s data 24 hours after its first change.</p>
 <p>Requests without an id share one public sandbox, which anyone can change and which is cleared after an hour.</p>
 
-<h2>Sign in</h2>
+<h2 data-testid="sign-in-heading">Sign in</h2>
 <p>All built-in users share the password <code>Practice123!</code></p>
-<div class="scroll"><table data-testid="users-table"><thead><tr><th>Username</th><th>What happens</th></tr></thead><tbody>
-<tr><td><code>standard</code></td><td>Signs in as a customer.</td></tr>
-<tr><td><code>admin</code></td><td>Signs in as an admin, who can change products.</td></tr>
-<tr><td><code>viewer</code></td><td>Signs in, but can’t open the admin area.</td></tr>
-<tr><td><code>locked</code></td><td>Is refused with status 423.</td></tr>
-<tr><td><code>slow</code></td><td>Signs in after three seconds on the login page.</td></tr>
-<tr><td><code>twofactor</code></td><td>Needs a one-time code. The secret is <code>JBSWY3DPEHPK3PXP</code>.</td></tr>
+<div class="scroll"><table data-testid="users-table"><thead><tr data-testid="users-header-row"><th data-testid="users-header-username">Username</th><th data-testid="users-header-what-happens">What happens</th></tr></thead><tbody>
+<tr data-testid="users-row"><td data-testid="users-cell-username"><code>standard</code></td><td data-testid="users-cell-what-happens">Signs in as a customer.</td></tr>
+<tr data-testid="users-row"><td data-testid="users-cell-username"><code>admin</code></td><td data-testid="users-cell-what-happens">Signs in as an admin, who can change products.</td></tr>
+<tr data-testid="users-row"><td data-testid="users-cell-username"><code>viewer</code></td><td data-testid="users-cell-what-happens">Signs in, but can’t open the admin area.</td></tr>
+<tr data-testid="users-row"><td data-testid="users-cell-username"><code>locked</code></td><td data-testid="users-cell-what-happens">Is refused with status 423.</td></tr>
+<tr data-testid="users-row"><td data-testid="users-cell-username"><code>slow</code></td><td data-testid="users-cell-what-happens">Signs in after three seconds on the login page.</td></tr>
+<tr data-testid="users-row"><td data-testid="users-cell-username"><code>twofactor</code></td><td data-testid="users-cell-what-happens">Needs a one-time code. The secret is <code>JBSWY3DPEHPK3PXP</code>.</td></tr>
 </tbody></table></div>
 
-<h2>List every page from code</h2>
-<p><a href="/catalog.json">/catalog.json</a> lists each page with its address, suggested tests and test ids. Use it to check that a suite covers the whole site.</p>
+<h2 data-testid="list-every-page-from-heading">List every page from code</h2>
+<p><a data-testid="catalog-json-link" href="/catalog.json">/catalog.json</a> lists each page with its address, suggested tests and test ids. Use it to check that a suite covers the whole site.</p>
 
-<h2>Be considerate</h2>
-<p>This is a small free site. For load tests, run your own copy. The <a href="https://github.com/o0lp/practice-automation#run-it-yourself">README</a> shows how.</p>
+<h2 data-testid="be-considerate-heading">Be considerate</h2>
+<p>This is a small free site. For load tests, run your own copy. The <a data-testid="readme-link" href="https://github.com/o0lp/practice-automation#run-it-yourself">README</a> shows how.</p>
 </div>

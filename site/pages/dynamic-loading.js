@@ -11,7 +11,7 @@ on('show-hidden', 'click', async ({ target }) => {
 });
 on('add-new', 'click', async ({ target }) => {
   target.disabled = true;
-  byId('new-area').replaceChildren(h('div', { class: 'spinner', role: 'status', 'aria-label': 'Loading' }));
+  byId('new-area').replaceChildren(h('div', { class: 'spinner', 'data-testid': 'spinner-new', role: 'status', 'aria-label': 'Loading' }));
   await wait(2000);
   byId('new-area').replaceChildren(h('p', { class: 'notice', 'data-testid': 'new-message' }, 'I was just added.'));
   target.disabled = false;
@@ -28,4 +28,4 @@ on('toggle-checkbox', 'click', async ({ target }) => {
   target.disabled = false;
 });
 on('random-start', 'click', async () => { say('random-result', 'Waiting…'); await wait(1000 + Math.random() * 4000); say('random-result', 'Done.'); });
-on('never-start', 'click', () => byId('never-area').replaceChildren(h('div', { class: 'spinner', role: 'status', 'aria-label': 'Loading' })));
+on('never-start', 'click', () => byId('never-area').replaceChildren(h('div', { class: 'spinner', 'data-testid': 'spinner-never', role: 'status', 'aria-label': 'Loading' })));

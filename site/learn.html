@@ -1,0 +1,14 @@
+<!--{"title": "Learn", "summary": "A step-by-step course in test automation, from an empty folder to full regression in a pipeline."}-->
+<header class="intro" data-testid="page-intro"><h1 data-testid="page-title">Learn test automation</h1><p data-testid="page-summary">{{lessonCount}} lessons take you from an empty folder to a full regression suite that runs by itself and reports bugs people can fix.</p></header>
+<p class="notice" role="status" data-testid="course-progress">Start with the first lesson.</p>
+<div class="card" data-testid="language-card"><div class="field"><label for="language" data-testid="language-label">Which language and tool do you use?</label><select id="language" data-testid="language" data-choose="language">{{languages}}</select></div><p class="hint" data-testid="language-hint">Every lesson then shows its code this way. You can change it at any time. Not sure? Pick the language your developers use, so they can read and fix the tests too.</p></div>
+{{lessons}}
+<div class="prose">
+<h2>How it works</h2>
+<ul>
+<li>The ideas are the same in every language, so a team can take the course together. Each example is part of <a href="https://github.com/o0lp/practice-automation/tree/main/examples">a project you can run</a>.</li>
+<li>Press “Inspect elements” at the top of any page, then point at something to see its test id and locators you can copy.</li>
+<li>Your progress is saved in this browser and nowhere else.</li>
+</ul>
+</div>
+<script type="module" src="/assets/learn.js"></script>

@@ -1,0 +1,6 @@
+{
+  "name": "practice-tests-cypress",
+  "private": true,
+  "scripts": { "test": "cypress run" },
+  "devDependencies": { "cypress": "16.7.0" }
+}

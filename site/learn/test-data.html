@@ -1,0 +1,20 @@
+<!--{"title": "Give each test its own data", "order": 7, "summary": "Make tests that run in any order, side by side and as often as you like.",
+"quiz": [
+{"question": "Test B only passes after test A. What do you do?", "options": ["Set the order in the settings", "Let test B create what it needs", "Combine them into one test"], "answer": 1, "why": "Tests that depend on each other can’t run alone or in parallel, and one failure becomes many."},
+{"question": "What is the fastest way to get an order into the system?", "options": ["Click through the shop", "Call the API", "Use yesterday’s order"], "answer": 1, "why": "It takes milliseconds and doesn’t fail when the shop’s design changes. One separate test covers the clicking."}],
+"tasks": ["Run your tests in parallel and check that they still pass.", "Create a to-do through the API and check it on the <a href=\"/practice/todo-list\">To-do list</a>.", "Run one test ten times in a row."]}-->
+<p>Two tests that change the same customer will sooner or later break each other. Give every test its own data and that whole kind of failure is gone.</p>
+<h2>A base for all tests</h2>
+<p>Here, each test makes up its own sandbox name. The site then keeps a separate copy of all data for it. The base also opens an API client for the same sandbox and keeps evidence when a test fails.</p>
+{{code:base}}
+<h2>Start close to what you test</h2>
+<p>To test the total, you need a full cart, not another walk through the shop. Fill it through the API.</p>
+{{code:setup-data}}
+<h2>In your own product</h2>
+<ul>
+<li>Your product probably has no sandboxes. Create a new customer for each test, with a unique name or email.</li>
+<li>Prefer making new data to cleaning up. A test that crashes never reaches its clean-up.</li>
+<li>Don’t use real customer data. Make it up.</li>
+<li>Make random values visible in the report, so you can repeat a failure.</li>
+<li>Sign in once through the API and reuse the session, unless the test is about signing in.</li>
+</ul>

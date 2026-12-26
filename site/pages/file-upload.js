@@ -2,8 +2,8 @@ import { $, byId, h, on, say, sandbox } from '/assets/site.js';
 
 let chosen = [];
 function draw() {
-  byId('chosen').replaceChildren(...chosen.map((file, index) => h('li', {}, `${file.name} (${file.size} bytes) `,
-    h('button', { type: 'button', class: 'quiet', 'aria-label': `Remove ${file.name}`, onclick: () => { chosen.splice(index, 1); draw(); } }, 'Remove'))));
+  byId('chosen').replaceChildren(...chosen.map((file, index) => h('li', { 'data-testid': 'chosen-file' }, `${file.name} (${file.size} bytes) `,
+    h('button', { type: 'button', class: 'quiet', 'data-testid': 'remove-file', 'aria-label': `Remove ${file.name}`, onclick: () => { chosen.splice(index, 1); draw(); } }, 'Remove'))));
   byId('upload').disabled = chosen.length === 0;
 }
 function add(files) { chosen.push(...files); say('upload-error', ''); draw(); }
@@ -31,7 +31,7 @@ on('upload', 'click', () => {
     bar.hidden = true;
     if (request.status !== 201) { say('upload-error', request.response?.detail ?? 'The upload did not work.'); byId('upload').disabled = false; return; }
     byId('uploaded').hidden = false;
-    $('tbody', byId('uploaded')).append(...request.response.files.map((file) => h('tr', {}, h('td', {}, file.name), h('td', {}, file.type), h('td', { class: 'number' }, String(file.size)), h('td', {}, h('code', {}, file.sha256)))));
+    $('tbody', byId('uploaded')).append(...request.response.files.map((file) => h('tr', { 'data-testid': 'uploaded-row' }, h('td', { 'data-testid': 'uploaded-name' }, file.name), h('td', { 'data-testid': 'uploaded-type' }, file.type), h('td', { class: 'number', 'data-testid': 'uploaded-size' }, String(file.size)), h('td', { 'data-testid': 'uploaded-hash' }, h('code', {}, file.sha256)))));
     chosen = [];
     draw();
   };

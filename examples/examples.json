@@ -1,0 +1,79 @@
+{
+  "playwright-csharp": {
+    "language": "C#", "tool": "Playwright", "runtime": "dotnet",
+    "create": ["dotnet new nunit -o MyTests", "cd MyTests", "dotnet add package Microsoft.Playwright.NUnit", "dotnet build", "pwsh bin/Debug/net10.0/playwright.ps1 install chromium"],
+    "install": ["dotnet build", "pwsh bin/Debug/net10.0/playwright.ps1 install --with-deps chromium"],
+    "smoke": "dotnet test --filter TestCategory=Smoke",
+    "all": "dotnet test",
+    "one": "dotnet test --filter Name~cart",
+    "report": "bin/Debug/net10.0/traces",
+    "image": "mcr.microsoft.com/playwright/dotnet:v1.66.1-noble"
+  },
+  "selenium-csharp": {
+    "language": "C#", "tool": "Selenium", "runtime": "dotnet",
+    "create": ["dotnet new nunit -o MyTests", "cd MyTests", "dotnet add package Selenium.WebDriver", "dotnet add package Selenium.Support"],
+    "install": ["dotnet build"],
+    "smoke": "dotnet test --filter TestCategory=Smoke",
+    "all": "dotnet test",
+    "one": "dotnet test --filter Name~cart",
+    "report": "bin/Debug/net10.0/screenshots"
+  },
+  "playwright-java": {
+    "language": "Java", "tool": "Playwright", "runtime": "java",
+    "create": ["mkdir -p my-tests/src/test/java/practice", "cd my-tests", "# Copy pom.xml from the example project into this folder, then:", "mvn test-compile exec:java -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args=\"install chromium\""],
+    "install": ["mvn -B test-compile exec:java -Dexec.classpathScope=test -Dexec.mainClass=com.microsoft.playwright.CLI \"-Dexec.args=install --with-deps chromium\""],
+    "smoke": "mvn -B test -Dgroups=smoke",
+    "all": "mvn -B test",
+    "one": "mvn -B test -Dtest=ShopTest",
+    "report": "test-results",
+    "image": "mcr.microsoft.com/playwright/java:v1.66.1-noble"
+  },
+  "selenium-java": {
+    "language": "Java", "tool": "Selenium", "runtime": "java",
+    "create": ["mkdir -p my-tests/src/test/java/practice", "cd my-tests", "# Copy pom.xml from the example project into this folder, then:", "mvn test-compile"],
+    "install": ["mvn -B test-compile"],
+    "smoke": "mvn -B test -Dgroups=smoke",
+    "all": "mvn -B test",
+    "one": "mvn -B test -Dtest=ShopTest",
+    "report": "target"
+  },
+  "playwright-python": {
+    "language": "Python", "tool": "Playwright", "runtime": "python",
+    "create": ["mkdir my-tests", "cd my-tests", "python -m venv .venv", "source .venv/bin/activate    # On Windows: .venv\\Scripts\\activate", "pip install pytest-playwright pytest-xdist", "pip freeze > requirements.txt", "playwright install chromium"],
+    "install": ["pip install -r requirements.txt", "playwright install --with-deps chromium"],
+    "smoke": "pytest -m smoke",
+    "all": "pytest",
+    "one": "pytest -k cart",
+    "report": "test-results",
+    "image": "mcr.microsoft.com/playwright/python:v1.66.1-noble"
+  },
+  "selenium-python": {
+    "language": "Python", "tool": "Selenium", "runtime": "python",
+    "create": ["mkdir my-tests", "cd my-tests", "python -m venv .venv", "source .venv/bin/activate    # On Windows: .venv\\Scripts\\activate", "pip install selenium pytest pytest-xdist requests", "pip freeze > requirements.txt"],
+    "install": ["pip install -r requirements.txt"],
+    "smoke": "pytest -m smoke",
+    "all": "pytest",
+    "one": "pytest -k cart",
+    "report": "screenshots"
+  },
+  "playwright-typescript": {
+    "language": "TypeScript", "tool": "Playwright", "runtime": "node",
+    "create": ["npm init playwright@latest my-tests", "cd my-tests"],
+    "install": ["npm ci", "npx playwright install --with-deps chromium"],
+    "smoke": "npx playwright test --grep @smoke",
+    "all": "npx playwright test",
+    "one": "npx playwright test --grep cart",
+    "report": "playwright-report",
+    "image": "mcr.microsoft.com/playwright:v1.66.1-noble"
+  },
+  "cypress-javascript": {
+    "language": "JavaScript", "tool": "Cypress", "runtime": "node",
+    "create": ["mkdir my-tests", "cd my-tests", "npm init -y", "npm install --save-dev cypress", "npx cypress open    # Creates the folders on the first run"],
+    "install": ["npm ci"],
+    "smoke": "npx cypress run --spec \"cypress/e2e/smoke/**\"",
+    "all": "npx cypress run",
+    "one": "npx cypress run --spec cypress/e2e/shop.cy.js",
+    "report": "cypress/screenshots",
+    "image": "cypress/included:16.7.0"
+  }
+}

@@ -11,8 +11,8 @@ function refresh() {
 function addRow() {
   const id = ++made;
   const row = h('div', { class: 'row expense', 'data-testid': 'expense' },
-    h('label', { for: `item-${id}` }, 'Item'), h('input', { id: `item-${id}`, name: 'item', required: true, 'data-testid': 'item' }),
-    h('label', { for: `amount-${id}` }, 'Amount'), h('input', { id: `amount-${id}`, name: 'amount', type: 'number', min: '0.01', step: '0.01', required: true, 'data-testid': 'amount' }),
+    h('label', { for: `item-${id}`, 'data-testid': 'item-label' }, 'Item'), h('input', { id: `item-${id}`, name: 'item', required: true, 'data-testid': 'item' }),
+    h('label', { for: `amount-${id}`, 'data-testid': 'amount-label' }, 'Amount'), h('input', { id: `amount-${id}`, name: 'amount', type: 'number', min: '0.01', step: '0.01', required: true, 'data-testid': 'amount' }),
     h('button', { type: 'button', class: 'plain', 'data-testid': 'remove-row', onclick: () => { row.remove(); refresh(); } }, 'Remove'));
   rows.append(row);
   refresh();

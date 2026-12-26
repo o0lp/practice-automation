@@ -13,7 +13,7 @@ async function move(todo, status) {
 }
 function card(todo) {
   const index = STATUSES.indexOf(todo.status);
-  const button = (to, text) => h('button', { type: 'button', class: 'quiet', disabled: !STATUSES[to], 'aria-label': STATUSES[to] ? `Move ${todo.title} to ${NAMES[STATUSES[to]]}` : `${todo.title} can’t move further`, onclick: () => move(todo, STATUSES[to]) }, text);
+  const button = (to, text) => h('button', { type: 'button', class: 'quiet', 'data-testid': to < index ? 'move-left' : 'move-right', disabled: !STATUSES[to], 'aria-label': STATUSES[to] ? `Move ${todo.title} to ${NAMES[STATUSES[to]]}` : `${todo.title} can’t move further`, onclick: () => move(todo, STATUSES[to]) }, text);
   return h('li', { class: 'tile', draggable: 'true', 'data-testid': 'task', 'data-id': todo.id, ondragstart: ({ dataTransfer }) => dataTransfer.setData('text/plain', String(todo.id)) }, todo.title, h('div', { class: 'row' }, button(index - 1, '←'), button(index + 1, '→')));
 }
 function draw() {

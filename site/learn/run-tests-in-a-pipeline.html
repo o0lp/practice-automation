@@ -1,0 +1,24 @@
+<!--{"title": "Run tests in a pipeline", "order": 11, "summary": "Run smoke tests on every change and everything each night, by themselves.",
+"quiz": [
+{"question": "When should the smoke tests run?", "options": ["On every pull request, before it can be merged", "Once a month", "When a tester remembers"], "answer": 0, "why": "The person who made the change still remembers it, and nobody else is affected yet."},
+{"question": "Where do the passwords for the test environment go?", "options": ["In the pipeline file", "In the pipeline’s secret store", "In a private chat"], "answer": 1, "why": "The pipeline file is code that many people can read, and Git remembers it for ever."},
+{"question": "Tests failed. Which step must still run?", "options": ["The release", "Saving the report", "The next stage of tests"], "answer": 1, "why": "A failure without evidence has to be repeated by hand. Many pipelines skip later steps after a failure unless you say otherwise."}],
+"tasks": ["Put your project in a pipeline that runs on pull requests.", "Break a test on purpose and find the evidence in the report.", "Make the check required, so a failing change can’t be merged.", "Add the nightly run."]}-->
+<p>A suite that someone has to start by hand is soon forgotten. Let every change start the smoke tests and let the clock start the rest.</p>
+<h2>Choose your system</h2>
+{{pipelines}}
+<h2>What each part is for</h2>
+<ol>
+<li><strong>Trigger.</strong> Pull requests run the smoke tests. A schedule runs everything.</li>
+<li><strong>Same commands as on your computer.</strong> If it needs special steps, it will fail in special ways.</li>
+<li><strong>Address from outside.</strong> <code>BASE_URL</code> points the same tests at any environment.</li>
+<li><strong>Evidence is always kept,</strong> most of all when a test fails.</li>
+<li><strong>A time limit,</strong> so a run that hangs doesn’t block others.</li>
+</ol>
+<h2>Make it count</h2>
+<ul>
+<li>Require the smoke check before a change can be merged. In GitHub that is a ruleset, in Azure a branch policy, and in GitLab the setting “Pipelines must succeed”.</li>
+<li>Run the smoke tests again after each release, against the real site, with tests that change nothing important.</li>
+<li>Tell one place about a failed nightly run, and agree who looks first.</li>
+<li>When one machine is too slow, split the tests across several. Playwright calls this sharding. Selenium has Grid.</li>
+</ul>

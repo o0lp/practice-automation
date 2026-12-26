@@ -20,7 +20,7 @@ BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
 
 ## Add your own domain
 
-This is not set up yet. The domain must be an active zone in the same Cloudflare account, which means its nameservers point to Cloudflare. Then add this to `wrangler.jsonc` and deploy:
+This is not set up yet. The plan for `practice.o0lp.com` is in the [backlog](backlog.md). The domain must be an active zone in the same Cloudflare account, which means its nameservers point to Cloudflare. Then add this to `wrangler.jsonc` and deploy:
 
 ```jsonc
 "routes": [{ "pattern": "practice.example.com", "custom_domain": true }]
