@@ -20,7 +20,9 @@ class LocatorTest extends PracticeTest {
     WebElement add = driver.findElement(By.xpath("//button[normalize-space()='Add']"));
 
     // One row among many: find the row by its text, then look inside it.
-    WebElement row = driver.findElement(By.xpath("//li[@data-testid='todo'][contains(., 'Choose reliable locators')]"));
+    // The list loads after the page, so wait for it.
+    WebElement row = wait.until(d ->
+        d.findElement(By.xpath("//li[@data-testid='todo'][contains(., 'Choose reliable locators')]")));
     WebElement delete = row.findElement(By.cssSelector("[data-testid='delete-todo']"));
     // end:locators
 

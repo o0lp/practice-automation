@@ -4,13 +4,14 @@ using OpenQA.Selenium.Support.UI;
 namespace PracticeTests.Pages;
 
 // lesson:component
-public sealed class ShopPage(IWebDriver driver, WebDriverWait wait)
+public sealed class ShopPage(WebDriverWait wait)
 {
-    public string Total => driver.FindElement(TestId.Is("total")).Text;
-
     public ProductCard Product(string name) => new(wait.Until(d => d
         .FindElements(TestId.Is("product"))
         .FirstOrDefault(card => card.FindElement(TestId.Is("product-name")).Text == name))!);
+
+    public void WaitForTotal(string total) =>
+        wait.Until(d => d.FindElement(TestId.Is("total")).Text == total);
 
     public void WaitForCartCount(string count) =>
         wait.Until(d => d.FindElement(TestId.Is("cart-count")).Text == count);

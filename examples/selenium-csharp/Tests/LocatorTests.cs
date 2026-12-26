@@ -17,7 +17,8 @@ public sealed class LocatorTests : PracticeTest
         var add = Driver.FindElement(By.XPath("//button[normalize-space()='Add']"));
 
         // One row among many: find the row by its text, then look inside it.
-        var row = Driver.FindElement(By.XPath("//li[@data-testid='todo'][contains(., 'Choose reliable locators')]"));
+        // The list loads after the page, so wait for it.
+        var row = Wait.Until(d => d.FindElement(By.XPath("//li[@data-testid='todo'][contains(., 'Choose reliable locators')]")));
         var delete = row.FindElement(By.CssSelector("[data-testid='delete-todo']"));
         // end:locators
 

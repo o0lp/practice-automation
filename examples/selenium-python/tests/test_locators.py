@@ -14,7 +14,10 @@ def test_finds_one_row_among_many(driver, wait, open_page):
     add = driver.find_element(By.XPATH, "//button[normalize-space()='Add']")
 
     # One row among many: find the row by its text, then look inside it.
-    row = driver.find_element(By.XPATH, "//li[@data-testid='todo'][contains(., 'Choose reliable locators')]")
+    # The list loads after the page, so wait for it.
+    row = wait.until(
+        lambda d: d.find_element(By.XPATH, "//li[@data-testid='todo'][contains(., 'Choose reliable locators')]")
+    )
     delete = row.find_element(By.CSS_SELECTOR, "[data-testid='delete-todo']")
     # end:locators
 
