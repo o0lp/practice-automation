@@ -3,7 +3,9 @@
   "name": "practice-automation",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // The workers.dev address keeps working beside this one.
   "workers_dev": true,
+  "routes": [{ "pattern": "practice-automation.o0lp.com", "custom_domain": true }],
   "build": { "command": "npm run build", "watch_dir": ["site", "src", "scripts"] },
   "assets": {
     "directory": "./dist",

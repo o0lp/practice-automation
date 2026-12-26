@@ -1,10 +1,10 @@
 # Deployment
 
-The site runs on Cloudflare Workers at https://practice-automation.practice-automation.workers.dev. When something lands on `main`, the CI workflow tests it, deploys it and then runs all tests against the live site. Without the two secrets below, the deploy job skips itself and says so.
+The site runs on Cloudflare Workers at https://practice-automation.o0lp.com. The older address, https://practice-automation.practice-automation.workers.dev, keeps working. When something lands on `main`, the CI workflow tests it, deploys it and then runs all tests against the live site. Without the two secrets below, the deploy job skips itself and says so.
 
 ## Set it up once
 
-This is done for the live site. You need it only for a copy of your own, which also needs its own address in `LIVE_URL` in `.github/workflows/ci.yml`.
+This is done for the live site. You need it only for a copy of your own, which also needs its own address in `LIVE_URL` in `.github/workflows/ci.yml`, and its own domain or none in `routes` in `wrangler.jsonc`.
 
 1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up). Open [**Workers & Pages**](https://dash.cloudflare.com/?to=/:account/workers-and-pages) once, which gives the account its `workers.dev` address.
 2. In the dashboard, open [**Account API tokens**](https://dash.cloudflare.com/?to=/:account/api-tokens) and select **Create Token**. Under **Permission policies**, open the **Custom** dropdown, select **Edit Cloudflare Workers** and limit the token to your account. Cloudflare’s [own steps](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) have the details.
@@ -22,15 +22,11 @@ To test the live site again without deploying, run the **CI** workflow by hand o
 BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
 ```
 
-## Add your own domain
+## The domain
 
-This is not set up yet. The plan for `practice-automation.o0lp.com` is in the [backlog](backlog.md). The domain must be an active zone in the same Cloudflare account, which means its nameservers point to Cloudflare. Then add this to `wrangler.jsonc` and deploy:
+`routes` in `wrangler.jsonc` connects `practice-automation.o0lp.com`. Each deployment makes sure that the DNS record and the certificate exist, so don’t add them by hand. `o0lp.com` is registered at Namecheap, and its nameservers point to Cloudflare, so every DNS record for it is managed in the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/domains/overview).
 
-```jsonc
-"routes": [{ "pattern": "practice-automation.example.com", "custom_domain": true }]
-```
-
-Cloudflare creates the DNS record and the certificate. If the name already has a CNAME record, delete that first. See [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+To use another domain, it must be an active zone in the same Cloudflare account. If the name already has a CNAME record, delete that first. Then change `routes` and `LIVE_URL`, and deploy. See [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 ## Cost
 
