@@ -18,6 +18,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 
 - Test ids, page addresses and API replies are a public contract. Don’t rename or remove them.
 - Define API routes only with `route()` in `src/routes/`. `/openapi.json` is generated from those definitions. Never write it by hand.
+- The branch rules on `main` require the CI job names `Build & test (ubuntu-latest)`, `Build & test (windows-latest)` and `Pack & validate`. Renaming a job blocks every pull request.
 - `dist/` is generated. Edit `site/` instead.
 - Node runs the TypeScript in `src/` directly during the build. Use `.ts` in relative imports, and no enums or parameter properties. Only `src/index.ts` may import from `cloudflare:workers`.
 - The content security policy in `site/_headers` blocks inline scripts and other sites. Put scripts in files.
