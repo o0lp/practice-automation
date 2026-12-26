@@ -1,1 +1,54 @@
-# practice-automation
+# Practice Automation
+
+[![CI](https://github.com/o0lp/practice-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/practice-automation/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
+
+A website and an API for practising test automation, with any tool that drives a browser or sends a request.
+
+- **60 web pages**, from text inputs and iframes to a whole shop, bank and hotel. Each one suggests what to test.
+- **88 API routes**: REST with paging and ETags, sign-in with tokens and one-time codes, GraphQL, SOAP, WebSocket, server-sent events, files, webhooks, rate limits and failures on demand.
+- **Private data for each test.** Send any id you like as the sandbox and parallel tests never collide.
+- **Made to be automated.** Stable `data-testid` values, a ready signal on every page, an OpenAPI document and a machine-readable list of pages.
+
+## Run it yourself
+
+You need Node.js 22.18 or later. No account is needed.
+
+```shell
+npm ci
+npm run dev
+```
+
+Then open http://localhost:8787.
+
+## Use it in a test
+
+With Playwright for .NET, set up data through the API and check it in the browser. Both use the same sandbox.
+
+```csharp
+var sandbox = $"test-{Guid.NewGuid()}";
+
+using var http = new HttpClient { BaseAddress = new Uri("http://localhost:8787") };
+http.DefaultRequestHeaders.Add("X-Sandbox-Id", sandbox);
+await http.PostAsJsonAsync("/api/todos", new { title = "Added by the API" });
+
+await page.GotoAsync($"http://localhost:8787/practice/todo-list?sandbox={sandbox}");
+await Expect(page.GetByText("Added by the API")).ToBeVisibleAsync();
+```
+
+These repositories pair well with it: [QA.Automation](https://github.com/o0lp/automation-framework), [Softly](https://github.com/o0lp/softly), [Fetchly](https://github.com/o0lp/fetchly) and [Waitr](https://github.com/o0lp/waitr).
+
+## Documentation
+
+- [Writing tests against the site](docs/writing-tests.md): sandboxes, users, locators and waiting.
+- [How it is built](docs/architecture.md): the parts and why they are the way they are.
+- [Deployment](docs/deployment.md): publishing to Cloudflare.
+- [Contributing](CONTRIBUTING.md): adding a page or an API route.
+
+On a running site, `/guide` is the short version for visitors and `/api-docs` lists every route.
+
+## License
+
+[MIT](LICENSE)

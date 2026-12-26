@@ -1,0 +1,7 @@
+<!--{"title": "Content that keeps changing", "category": "waiting", "order": 4, "summary": "Elements that are replaced, move or change text while you work.",
+"scenarios": ["Click a button in a list that is redrawn every second.", "Click the moving button.", "Wait for the price to reach 100.", "Check that a list only grows and never repeats an entry.", "Wait for the text to settle before you read it."]}-->
+<div class="cards"><section class="card"><h2>Redrawn every second</h2><p>Each button is a new element every time.</p><div class="row" data-testid="redrawn"></div><output data-testid="redrawn-result" aria-live="polite"></output></section>
+<section class="card"><h2>Moving button</h2><div class="row"><button type="button" class="plain" data-testid="move-start">Start moving</button></div><div class="wide" style="height:3rem;position:relative"><button type="button" class="mover" data-testid="mover">Catch me</button></div><output data-testid="mover-result" aria-live="polite">Not caught</output></section>
+<section class="card"><h2>Live price</h2><button type="button" class="plain" data-testid="price-start">Start</button><strong style="font-size:1.6rem" data-testid="price">80</strong></section>
+<section class="card"><h2>Text that settles</h2><button type="button" class="plain" data-testid="settle-start">Start</button><output data-testid="settling"></output></section></div>
+<style>.mover{position:absolute;left:0}.mover.moving{animation:slide 2s ease-in-out 3 alternate}@keyframes slide{to{left:60%}}</style>

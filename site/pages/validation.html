@@ -1,0 +1,16 @@
+<!--{"title": "Form validation", "category": "forms", "order": 1, "summary": "The browser’s own validation next to messages written by the page.",
+"scenarios": ["Submit the empty form and check every message.", "Check that each message goes away once the field is right.", "Read the browser’s message from the native form.", "Try values on both sides of each limit.", "Submit valid details and check the confirmation."]}-->
+<div class="cards">
+<section class="card"><h2>Messages from the page</h2><form class="stack" id="custom" novalidate data-testid="custom-form">
+<div class="field wide"><label for="username">Username</label><input id="username" name="username" aria-describedby="username-error" data-testid="username" autocomplete="off"><span class="hint">3 to 12 letters or digits</span><span class="error" id="username-error" data-testid="username-error"></span></div>
+<div class="field wide"><label for="age">Age</label><input id="age" name="age" inputmode="numeric" aria-describedby="age-error" data-testid="age"><span class="error" id="age-error" data-testid="age-error"></span></div>
+<div class="field wide"><label for="secret">Password</label><input id="secret" name="secret" type="password" aria-describedby="secret-error" data-testid="secret" autocomplete="off"><span class="error" id="secret-error" data-testid="secret-error"></span></div>
+<div class="field wide"><label for="repeat">Repeat password</label><input id="repeat" name="repeat" type="password" aria-describedby="repeat-error" data-testid="repeat" autocomplete="off"><span class="error" id="repeat-error" data-testid="repeat-error"></span></div>
+<label class="choice"><input type="checkbox" id="terms" name="terms" aria-describedby="terms-error" data-testid="terms"> I accept the terms</label><span class="error" id="terms-error" data-testid="terms-error"></span>
+<button data-testid="submit-custom">Create account</button></form><p class="notice" role="status" data-testid="custom-result"></p></section>
+<section class="card"><h2>Messages from the browser</h2><form class="stack" id="native" data-testid="native-form">
+<div class="field wide"><label for="n-email">Email</label><input id="n-email" type="email" required data-testid="native-email"></div>
+<div class="field wide"><label for="n-code">Discount code, like AB-123</label><input id="n-code" pattern="[A-Z]{2}-\d{3}" required title="Two capital letters, a dash and three digits" data-testid="native-code"></div>
+<div class="field wide"><label for="n-seats">Seats, 2 to 8 in twos</label><input id="n-seats" type="number" min="2" max="8" step="2" required data-testid="native-seats"></div>
+<button data-testid="submit-native">Reserve</button></form><p class="notice" role="status" data-testid="native-result"></p></section>
+</div>

@@ -1,0 +1,12 @@
+<!--{"title": "Multi-step form", "category": "forms", "order": 2, "summary": "A four-step form with validation, a way back and a review at the end.",
+"scenarios": ["Complete every step and check the review.", "Go back and check that your answers are still there.", "Try to continue with a required field empty.", "Choose Business and check that a company field appears.", "Reload halfway and check that you start again."]}-->
+<section class="card"><ol class="row steps" data-testid="steps"><li>Plan</li><li>About you</li><li>Address</li><li>Review</li></ol>
+<form id="wizard" class="stack" novalidate>
+<fieldset class="wide" data-testid="step-1"><legend>Choose a plan</legend><label class="choice"><input type="radio" name="plan" value="Personal" checked data-testid="plan-personal"> Personal</label><label class="choice"><input type="radio" name="plan" value="Business" data-testid="plan-business"> Business</label></fieldset>
+<fieldset class="wide" data-testid="step-2" hidden><legend>About you</legend><div class="field"><label for="w-name">Name</label><input id="w-name" name="name" required data-testid="name"></div><div class="field" id="company-field" hidden><label for="w-company">Company</label><input id="w-company" name="company" required disabled data-testid="company"></div></fieldset>
+<fieldset class="wide" data-testid="step-3" hidden><legend>Address</legend><div class="field"><label for="w-street">Street</label><input id="w-street" name="street" required data-testid="street"></div><div class="field"><label for="w-city">City</label><input id="w-city" name="city" required data-testid="city"></div></fieldset>
+<fieldset class="wide" data-testid="step-4" hidden><legend>Check your answers</legend><dl id="review" data-testid="review"></dl></fieldset>
+<p class="error" role="alert" data-testid="wizard-error"></p>
+<div class="row"><button type="button" class="plain" data-testid="back" hidden>Back</button><button type="button" data-testid="next">Continue</button><button data-testid="finish" hidden>Send</button></div></form>
+<p class="notice" role="status" data-testid="wizard-result"></p></section>
+<style>.steps{padding:0;margin:0;list-style-position:inside;gap:1.2rem}.steps [aria-current]{font-weight:700;color:var(--accent)}#review{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1.2rem;margin:0}#review dt{font-weight:600}#review dd{margin:0}</style>

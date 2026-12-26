@@ -1,0 +1,4 @@
+<!--{"title": "Basic authentication", "category": "sign-in", "order": 8, "summary": "The browser’s own username and password prompt, plus other ways an API lets you in.",
+"scenarios": ["Open the protected address with the right credentials set in your tool.", "Open it with wrong credentials and check for status 401.", "Send the right and the wrong API key."]}-->
+<section class="card"><h2>Browser prompt</h2><p>The username is <code>standard</code> and the password is <code>Practice123!</code></p><a class="button" href="/api/schemes/basic" data-testid="open-basic">Open the protected address</a></section>
+<section class="card"><h2>API key</h2><form id="key-form" class="row"><label for="key">Key</label><input id="key" value="practice-api-key" data-testid="api-key"><button data-testid="send-key">Send</button></form><output data-testid="key-result" aria-live="polite"></output></section>

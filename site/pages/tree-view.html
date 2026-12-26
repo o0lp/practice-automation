@@ -1,0 +1,4 @@
+<!--{"title": "Tree view", "category": "data", "order": 4, "summary": "Folders that open and close, with checkboxes that affect their parents.",
+"scenarios": ["Open folders until you reach report.pdf.", "Check a folder and check that everything inside is selected.", "Clear one file and check that its folder is partly selected.", "Move through the tree with the arrow keys."]}-->
+<section class="card"><h2>Files</h2><ul role="tree" aria-label="Files" aria-multiselectable="true" class="tree" data-testid="tree"></ul><output data-testid="tree-result" aria-live="polite">Nothing selected</output></section>
+<style>.tree,.tree ul{list-style:none;margin:0;padding-left:1.4rem}.tree{padding:0}.tree [role=treeitem]{padding:.15rem 0}.tree .line{display:inline-flex;gap:.45rem;align-items:center;cursor:pointer}.tree [aria-expanded=false]>ul{display:none}.twist{width:1rem;display:inline-block}</style>

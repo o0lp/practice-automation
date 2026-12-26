@@ -1,0 +1,14 @@
+<!--{"title": "Accordions and tabs", "category": "elements", "order": 8, "summary": "Content that is on the page but hidden until you open it.",
+"scenarios": ["Open a question and check that its answer is visible.", "Check that opening one question closes the other.", "Switch tabs with the mouse and with the arrow keys.", "Check that hidden text is in the page but not visible."]}-->
+<section class="card"><h2>Questions</h2><div class="wide stack">
+<details name="faq" data-testid="faq-returns"><summary>Can I return an item?</summary><p data-testid="faq-returns-answer">Yes, within 30 days.</p></details>
+<details name="faq" data-testid="faq-shipping"><summary>How long does shipping take?</summary><p data-testid="faq-shipping-answer">Three to five working days.</p></details>
+<details name="faq" data-testid="faq-gifts"><summary>Do you wrap gifts?</summary><p data-testid="faq-gifts-answer">We do, at no extra cost.</p></details></div></section>
+<section class="card"><h2>Product details</h2><div role="tablist" aria-label="Product details" class="row">
+<button type="button" class="plain" role="tab" id="tab-description" aria-controls="panel-description" aria-selected="true" data-testid="tab-description">Description</button>
+<button type="button" class="plain" role="tab" id="tab-size" aria-controls="panel-size" aria-selected="false" tabindex="-1" data-testid="tab-size">Size</button>
+<button type="button" class="plain" role="tab" id="tab-care" aria-controls="panel-care" aria-selected="false" tabindex="-1" data-testid="tab-care">Care</button></div>
+<div role="tabpanel" tabindex="0" id="panel-description" aria-labelledby="tab-description" data-testid="panel-description">A warm wool jumper, knitted in one piece.</div>
+<div role="tabpanel" tabindex="0" id="panel-size" aria-labelledby="tab-size" data-testid="panel-size" hidden>Fits true to size, from XS to XXL.</div>
+<div role="tabpanel" tabindex="0" id="panel-care" aria-labelledby="tab-care" data-testid="panel-care" hidden>Wash by hand in cold water.</div></section>
+<style>[role=tab][aria-selected=true]{background:var(--wash);border-color:var(--accent)}</style>

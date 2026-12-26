@@ -1,0 +1,6 @@
+<!--{"title": "Iframes", "category": "overlays", "order": 4, "summary": "Frames side by side, a frame inside a frame, and one that arrives late.",
+"scenarios": ["Fill in the form inside a frame.", "Reach the button in the inner frame.", "Send a message from the frame to this page.", "Wait for the late frame, then use it.", "Go back to the main page after working in a frame."]}-->
+<div class="cards"><section class="card"><h2>One frame</h2><iframe src="/frames/child.html?name=frame" title="Simple frame" data-testid="simple-frame"></iframe><output data-testid="frame-result" aria-live="polite">Nothing received yet.</output></section>
+<section class="card"><h2>A frame in a frame</h2><iframe src="/frames/outer.html" title="Outer frame" name="outer" data-testid="outer-frame"></iframe></section>
+<section class="card"><h2>A late frame</h2><button type="button" data-testid="load-frame">Load the frame</button><div class="wide" data-testid="late-area"></div></section></div>
+<style>iframe{width:100%;height:17rem;border:1px solid var(--line);border-radius:.4rem;background:#fff}</style>
