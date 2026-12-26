@@ -10,6 +10,8 @@ npm test            # starts the site if it isn't running
 
 Set `BASE_URL` to run the tests against a deployed copy. Set `CHROMIUM_PATH` to use a browser you already have.
 
+Planned work is in the [backlog](docs/backlog.md).
+
 ## Add a page
 
 1. Create `site/pages/<slug>.html`. It starts with a JSON comment:

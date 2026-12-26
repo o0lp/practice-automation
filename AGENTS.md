@@ -29,6 +29,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 
 ## Every pull request
 
+- Look in [docs/backlog.md](docs/backlog.md) for planned work. Delete an item when your change finishes it, and add follow-up work you find but don’t do.
 - Add or change tests for what you changed.
 - Check the README, `CONTRIBUTING.md`, `docs/`, `site/guide.html` and this file against your change, and correct anything it makes wrong. Page and route counts are in the README.
 - In the description, say what you checked and updated in the documentation, or why nothing needed it.

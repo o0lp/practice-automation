@@ -45,6 +45,7 @@ These repositories pair well with it: [QA.Automation](https://github.com/o0lp/au
 - [Writing tests against the site](docs/writing-tests.md): sandboxes, users, locators and waiting.
 - [How it is built](docs/architecture.md): the parts and why they are the way they are.
 - [Deployment](docs/deployment.md): publishing to Cloudflare.
+- [Backlog](docs/backlog.md): what we plan to do next.
 - [Contributing](CONTRIBUTING.md): adding a page or an API route.
 
 On a running site, `/guide` is the short version for visitors and `/api-docs` lists every route.
