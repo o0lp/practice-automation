@@ -1,0 +1,34 @@
+# Instructions for coding agents
+
+Practice Automation is a website and an API that people use to practise test automation. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything, and [docs/architecture.md](docs/architecture.md) for how the parts fit together.
+
+## Commands
+
+```shell
+npm ci
+npm run typecheck
+npm test                              # all tests; starts the site by itself
+npx playwright test -g "part of a test name"
+npm run deploy:check                  # builds the deployable bundle without deploying
+```
+
+Never run `npm run deploy` unless you were asked to deploy.
+
+## What to know
+
+- Test ids, page addresses and API replies are a public contract. Don’t rename or remove them.
+- Define API routes only with `route()` in `src/routes/`. `/openapi.json` is generated from those definitions. Never write it by hand.
+- The branch rules on `main` require the CI job names `Build & test (ubuntu-latest)`, `Build & test (windows-latest)` and `Pack & validate`. Renaming a job blocks every pull request.
+- `dist/` is generated. Edit `site/` instead.
+- Node runs the TypeScript in `src/` directly during the build. Use `.ts` in relative imports, and no enums or parameter properties. Only `src/index.ts` may import from `cloudflare:workers`.
+- The content security policy in `site/_headers` blocks inline scripts and other sites. Put scripts in files.
+- Build elements with `h()` from `/assets/site.js`. Never put user input into `innerHTML`.
+- Bugs in `bug-hunt`, `accessibility`, `links` and `page-errors` are there on purpose, and tests check for them. Don’t fix them.
+- Passwords and keys in the source are published on purpose and protect nothing. Never add a real one.
+- Never store or show anything a visitor uploads, and never accept real card numbers.
+
+## Every pull request
+
+- Add or change tests for what you changed.
+- Check the README, `CONTRIBUTING.md`, `docs/`, `site/guide.html` and this file against your change, and correct anything it makes wrong. Page and route counts are in the README.
+- In the description, say what you checked and updated in the documentation, or why nothing needed it.

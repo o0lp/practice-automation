@@ -1,0 +1,30 @@
+<!--{"title": "Text inputs", "category": "elements", "order": 1, "summary": "Every kind of text field, including read-only, disabled and masked ones.",
+"scenarios": ["Type into each field and check the echoed value.", "Clear a field that already has text.", "Check that the read-only and disabled fields refuse input.", "Check that the short field stops at 10 characters.", "Reveal the password and check that the field type changes.", "Edit the rich text area, which is not an input element."]}-->
+<section class="card"><h2>Common fields</h2>
+<div class="cards wide">
+<div class="field"><label for="full-name">Full name</label><input id="full-name" name="fullName" data-testid="full-name" autocomplete="name" placeholder="Ada Lovelace"></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" data-testid="email" autocomplete="email"></div>
+<div class="field"><label for="phone">Phone</label><input id="phone" type="tel" data-testid="phone"></div>
+<div class="field"><label for="website">Website</label><input id="website" type="url" data-testid="website"></div>
+<div class="field"><label for="quantity">Quantity, 1 to 10</label><input id="quantity" type="number" min="1" max="10" data-testid="quantity"></div>
+<div class="field"><label for="search">Search</label><input id="search" type="search" data-testid="search"></div>
+</div>
+<output data-testid="echo" aria-live="polite">Type in a field to see its value here.</output>
+</section>
+<section class="card"><h2>Fields with a twist</h2>
+<div class="cards wide">
+<div class="field"><label for="prefilled">Already filled in</label><input id="prefilled" data-testid="prefilled" value="Replace me"></div>
+<div class="field"><label for="short">At most 10 characters</label><input id="short" maxlength="10" data-testid="short"></div>
+<div class="field"><label for="readonly">Read-only</label><input id="readonly" readonly value="You can’t change this" data-testid="readonly"></div>
+<div class="field"><label for="disabled">Disabled</label><input id="disabled" disabled value="Not available" data-testid="disabled"></div>
+<div class="field"><label for="masked">Phone, formatted as you type</label><input id="masked" inputmode="numeric" placeholder="(555) 123-4567" data-testid="masked"></div>
+<div class="field"><label for="city">City, with suggestions</label><input id="city" list="cities" data-testid="city"><datalist id="cities"><option>Lagos</option><option>Lima</option><option>Lisbon</option><option>London</option></datalist></div>
+</div>
+</section>
+<section class="card"><h2>Password</h2>
+<div class="row"><label for="password">Password</label><input id="password" type="password" autocomplete="off" data-testid="password"><button type="button" class="plain" aria-pressed="false" data-testid="reveal">Show</button></div>
+</section>
+<section class="card"><h2>Longer text</h2>
+<div class="field wide"><label for="message">Message</label><textarea id="message" rows="4" maxlength="200" data-testid="message"></textarea><span class="hint" data-testid="count">0 of 200 characters</span></div>
+<div class="field wide"><span class="label" id="editable-label">Editable text</span><div class="box" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="editable-label" data-testid="editable">Click here and edit this text.</div></div>
+</section>

@@ -1,0 +1,6 @@
+<!--{"title": "Performance", "category": "quality", "order": 3, "summary": "Slow work, layout that jumps, and a very large page, one button each.",
+"scenarios": ["Measure how long the page freezes.", "Measure the layout shift when the banner arrives.", "Add 5,000 elements and time your locators.", "Set a budget for the slow request and check it."]}-->
+<div class="cards"><section class="card"><h2>Freeze</h2><button type="button" data-testid="freeze">Freeze for one second</button><output data-testid="freeze-result" aria-live="polite"></output></section>
+<section class="card"><h2>Jumping layout</h2><button type="button" data-testid="shift">Load a banner in one second</button><div data-testid="banner-area"></div><p>This text moves when the banner arrives.</p><output data-testid="shift-result" aria-live="polite"></output></section>
+<section class="card"><h2>Large page</h2><button type="button" data-testid="add-many">Add 5,000 elements</button><output data-testid="many-result" aria-live="polite"></output><div class="scroll wide" style="max-height:10rem" tabindex="0" role="region" aria-label="Many elements" data-testid="many"></div></section>
+<section class="card"><h2>Slow request</h2><button type="button" data-testid="slow-request">Load in about one second</button><output data-testid="slow-result" aria-live="polite"></output></section></div>

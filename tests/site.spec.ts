@@ -1,0 +1,90 @@
+import { readdirSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from './fixtures';
+
+const slugs = readdirSync(new URL('../site/pages', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
+
+for (const slug of slugs) {
+  test(`${slug} loads cleanly and is accessible`, async ({ page, visit }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
+    await visit(slug);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    // The links page shows a broken image on purpose. Being signed out is a 401 on the account page.
+    const expected = { links: /404/, account: /401/ }[slug];
+    expect(problems.filter((problem) => !expected?.test(problem))).toEqual([]);
+
+    const scan = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('[data-testid="bad-form"]').exclude('iframe');
+    const { violations } = await scan.analyze();
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target).join(', ')}`)).toEqual([]);
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test('no page is wider than a phone', async ({ page, visit }) => {
+  test.slow();
+  await page.setViewportSize({ width: 375, height: 700 });
+  const wide = [];
+  for (const slug of slugs) {
+    await visit(slug);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(slug);
+  }
+  expect(wide).toEqual([]);
+});
+
+test('the catalogue lists every page and the home page links to each', async ({ page, request }) => {
+  const { pages } = await (await request.get('/catalog.json')).json();
+  expect(pages.map((entry: any) => entry.slug).sort()).toEqual([...slugs].sort());
+  await page.goto('/');
+  for (const entry of pages) await expect(page.locator('main').locator(`a[href="${entry.path}"]`)).toHaveCount(1);
+  await page.getByTestId('page-filter').fill('iframe');
+  await expect(page.locator('[data-page]:visible')).toHaveCount(1);
+});
+
+test('links between pages work', async ({ page, request }) => {
+  const seen = new Set<string>();
+  for (const path of ['/', '/guide', '/api-docs', ...slugs.map((slug) => `/practice/${slug}`)]) {
+    await page.goto(path);
+    for (const href of await page.locator('a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) seen.add(href);
+  }
+  const broken = [];
+  for (const href of seen) if (!/no-such-page|status\/500|schemes\/basic/.test(href) && !(await request.get(href)).ok()) broken.push(href);
+  expect(broken).toEqual([]);
+});
+
+test('unknown pages show the 404 page', async ({ page }) => {
+  expect((await page.goto('/practice/nope'))?.status()).toBe(404);
+  await expect(page.getByTestId('not-found')).toBeVisible();
+});
+
+test('the API page lists routes and calls them', async ({ page }) => {
+  await page.goto('/api-docs');
+  await page.getByRole('heading', { name: 'HTTP basics' }).click();
+  await page.getByText('Check that the API is up').click();
+  await page.getByRole('button', { name: 'Execute' }).click();
+  await expect(page.locator('.live-responses-table').getByText('"status": "ok"')).toBeVisible();
+});
+
+test('the sandbox follows the address and can be reset', async ({ page, api, sandbox }) => {
+  await api.post('/api/todos', { data: { title: 'Only here' } });
+  await page.goto(`/practice/todo-list?sandbox=${sandbox}`);
+  await expect(page.getByText('Only here')).toBeVisible();
+  await expect(page.getByTestId('sandbox-id')).toHaveText(sandbox);
+  await page.getByTestId('sandbox-reset').click();
+  await expect(page.locator('#sandbox-status')).toContainText('back to how it started');
+  await page.goto('/practice/todo-list');
+  await expect(page.getByTestId('todo')).toHaveCount(5);
+});
+
+test('the theme is remembered', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});

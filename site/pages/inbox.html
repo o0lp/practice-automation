@@ -1,0 +1,5 @@
+<!--{"title": "Practice inbox", "category": "sign-in", "order": 4, "summary": "Every email the site would have sent. None of them are real.",
+"scenarios": ["Wait for an email to arrive after registering.", "Open an email and follow its link.", "Check that an opened email is no longer marked as new.", "Read the same emails through the API."]}-->
+<section class="card"><div class="row"><h2>Emails</h2><button type="button" class="plain" data-testid="refresh">Refresh</button><button type="button" class="plain" data-testid="empty">Empty the inbox</button></div><p data-testid="no-mail" hidden>No emails yet.</p><ul class="wide mail" data-testid="mail-list"></ul></section>
+<section class="card" data-testid="message" hidden><h2 data-testid="subject"></h2><p>To: <span data-testid="to"></span></p><p data-testid="body"></p><a class="button" data-testid="mail-link">Open the link</a></section>
+<style>.mail{list-style:none;margin:0;padding:0}.mail li{border-top:1px solid var(--line);padding:.5rem 0}</style>

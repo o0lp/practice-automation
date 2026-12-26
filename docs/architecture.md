@@ -1,0 +1,27 @@
+# How it is built
+
+The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/). Pages are static files. Only `/api/*` runs code.
+
+| Path | What it holds |
+| --- | --- |
+| `site/pages` | One HTML file for each practice page, with an optional script of the same name |
+| `site/frames` | Pages shown inside iframes and pop-up windows |
+| `site/assets` | The shared stylesheet, helpers and icon |
+| `scripts/build.mjs` | Turns `site/` into `dist/`, and writes `/openapi.json` and `/catalog.json` |
+| `src/index.ts` | The entry point, and the `Sandbox` class that stores data |
+| `src/registry.ts` | `route()`, which validates, serves and documents a route from one definition |
+| `src/state.ts` | The starting data |
+| `src/routes` | The API routes |
+| `tests` | Playwright tests for the API, the site as a whole and each page |
+
+## Decisions
+
+**No front-end framework.** Pages are plain HTML and small scripts, so what a visitor sees in the browser’s developer tools is what is in this repository.
+
+**One Durable Object for each sandbox.** A Durable Object is a small server with its own storage. Each sandbox gets one, so tests can’t see each other’s data. Its data is saved as one value, and only after a change, which keeps writes low. An alarm deletes it later.
+
+**Slow routes stay out of the Durable Object.** Delays, streams and WebSockets hold no data and run in the Worker. Waiting there costs nothing, but waiting in a Durable Object counts towards its daily limit.
+
+**Nothing that visitors send is published.** Uploads are described and thrown away. API replies carry a content security policy that stops them running as pages. The shop accepts only two made-up card numbers.
+
+**Credentials in the source are public.** The passwords, API key, OAuth client and signing key are part of the exercises.
