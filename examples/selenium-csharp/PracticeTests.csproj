@@ -6,14 +6,13 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fetchly" Version="1.1.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="NUnit" Version="4.6.1" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
     <PackageReference Include="Selenium.Support" Version="4.55.0" />
     <PackageReference Include="Selenium.WebDriver" Version="4.55.0" />
-    <PackageReference Include="Softly.NUnit" Version="1.1.0" />
-    <PackageReference Include="Waitr.Selenium" Version="1.0.0" />
+    <PackageReference Include="Softly.Automation.NUnit" Version="0.5.0" />
+    <PackageReference Include="Softly.Automation.Selenium" Version="0.5.0" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="NUnit.Framework" />

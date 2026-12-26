@@ -2,6 +2,7 @@
   "playwright-csharp": {
     "language": "C#", "tool": "Playwright", "runtime": "dotnet",
     "create": ["dotnet new nunit -o MyTests", "cd MyTests", "dotnet add package Microsoft.Playwright.NUnit", "dotnet build", "pwsh bin/Debug/net10.0/playwright.ps1 install chromium"],
+    "template": ["dotnet new install Softly.Automation.Templates", "dotnet new softly-tests -n MyTests --runner nunit --browser playwright", "cd MyTests", "dotnet build", "pwsh bin/Debug/net10.0/playwright.ps1 install chromium"],
     "install": ["dotnet build", "pwsh bin/Debug/net10.0/playwright.ps1 install --with-deps chromium"],
     "smoke": "dotnet test --filter TestCategory=Smoke",
     "all": "dotnet test",
@@ -12,6 +13,7 @@
   "selenium-csharp": {
     "language": "C#", "tool": "Selenium", "runtime": "dotnet",
     "create": ["dotnet new nunit -o MyTests", "cd MyTests", "dotnet add package Selenium.WebDriver", "dotnet add package Selenium.Support"],
+    "template": ["dotnet new install Softly.Automation.Templates", "dotnet new softly-tests -n MyTests --runner nunit --browser selenium", "cd MyTests"],
     "install": ["dotnet build"],
     "smoke": "dotnet test --filter TestCategory=Smoke",
     "all": "dotnet test",
