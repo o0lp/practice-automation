@@ -115,3 +115,12 @@ test('every page links to both ways to support the site', async ({ page, visit }
   await expect(page.getByTestId('github-sponsors')).toHaveAttribute('href', 'https://github.com/sponsors/o0lp');
   await expect(page.getByTestId('buy-me-a-coffee')).toHaveAttribute('href', 'https://buymeacoffee.com/greggismonb');
 });
+
+test('pages ask the network not to add anything to them', async ({ request }) => {
+  // Without this, Cloudflare adds an analytics script that the content security policy blocks.
+  for (const path of ['/', '/learn', '/practice/buttons']) {
+    const response = await request.get(path);
+    expect(response.headers()['cache-control'], path).toBe('public, max-age=0, must-revalidate, no-transform');
+    expect(await response.text(), path).not.toContain('cloudflareinsights');
+  }
+});

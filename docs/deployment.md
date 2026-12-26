@@ -26,6 +26,8 @@ BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
 
 `routes` in `wrangler.jsonc` connects `practice-automation.o0lp.com`. Each deployment makes sure that the DNS record and the certificate exist, so don’t add them by hand. `o0lp.com` is registered at Namecheap, and its nameservers point to Cloudflare, so every DNS record for it is managed in the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/domains/overview).
 
+On a domain of its own, Cloudflare adds its Web Analytics script to every page by default. The content security policy blocks that script, which puts an error in the console of each page. `no-transform` in `site/_headers` tells Cloudflare to leave the pages as they are.
+
 To use another domain, it must be an active zone in the same Cloudflare account. If the name already has a CNAME record, delete that first. Then change `routes` and `LIVE_URL`, and deploy. See [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 ## Cost
