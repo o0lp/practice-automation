@@ -16,7 +16,7 @@ To deploy from your own computer instead, run `npx wrangler login` and then `npm
 
 ## Check a deployed copy
 
-To test the live site again without deploying, run the **CI** workflow by hand on any branch. From your own computer:
+To test the live site again without deploying, run the **CI** workflow by hand on any branch. It can also test another address, such as the older one. From your own computer:
 
 ```shell
 BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
