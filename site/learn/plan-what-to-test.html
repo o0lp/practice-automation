@@ -1,0 +1,25 @@
+<!--{"title": "Plan what to test", "order": 1, "summary": "Decide what is worth automating before you write any code.",
+"quiz": [
+{"question": "A discount starts at 10 tickets. Which orders do you test first?", "options": ["1 and 100", "9 and 10", "10 and 20"], "answer": 1, "why": "Mistakes hide at the edge, so test the last value without the discount and the first one with it."},
+{"question": "Where do you check all 30 rules for a valid password?", "options": ["In the browser, one test for each rule", "In API or unit tests, plus one browser test that an error shows", "By hand before each release"], "answer": 1, "why": "Cheap tests can cover every rule. The browser test only has to prove that the message reaches the user."},
+{"question": "Which of these is a poor choice for automation?", "options": ["Paying for an order", "Judging whether a new design looks good", "Signing in"], "answer": 1, "why": "It needs a person’s opinion, and the answer isn’t the same every time."}],
+"tasks": ["Open the <a href=\"/practice/shop\">Shop</a> and write down its five most important journeys.", "Sort them by what a failure would cost.", "For each one, decide: browser test, API test or both."]}-->
+<p>A good suite starts with a list, not with code. Ask what would hurt most if it broke, and how likely it is to break. Automate from the top of that list.</p>
+<h2>Choose the level</h2>
+<p>The same rule can be tested at several levels. Pick the lowest one that can catch the problem, because lower tests are faster and fail for fewer reasons.</p>
+<div class="scroll"><table><thead><tr><th>Level</th><th>Good for</th><th>How many</th></tr></thead><tbody>
+<tr><td>Unit</td><td>Calculations and rules inside the code. Developers usually write these.</td><td>Most</td></tr>
+<tr><td>API</td><td>Business rules, permissions, bad input and what is saved.</td><td>Many</td></tr>
+<tr><td>Browser</td><td>Whole journeys, and things only a browser does.</td><td>Few</td></tr>
+</tbody></table></div>
+<h2>Find the cases</h2>
+<ul>
+<li><strong>Groups.</strong> Inputs that should behave the same need one test, not ten. Ages 13 to 64 all pay full price, so one of them will do.</li>
+<li><strong>Edges.</strong> Test both sides of every limit. If 1 to 50 tickets are allowed, try 0, 1, 50 and 51.</li>
+<li><strong>States.</strong> An order can be new, paid or cancelled. Test each allowed step, and one that isn’t allowed.</li>
+<li><strong>Failures.</strong> Wrong password, declined card, empty list, slow server.</li>
+</ul>
+<h2>What to leave to people</h2>
+<p>Automate what is repeated and has a clear right answer. Exploring a new feature, judging a design and one-off checks are better done by hand.</p>
+<h2>Write it down</h2>
+<p>A plan can be one table: the journey, the risk, the level and whether it belongs in the smoke test. You will turn it into tests in the next lessons, and into a coverage list in <a href="/learn/full-regression">Grow to full regression</a>.</p>

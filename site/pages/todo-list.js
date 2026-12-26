@@ -16,8 +16,8 @@ function row(todo) {
     title.replaceWith(input);
     input.focus();
   } }, todo.title);
-  return h('li', { 'data-testid': 'todo', 'data-id': todo.id }, h('input', { type: 'checkbox', checked: done, 'aria-label': `Finish ${todo.title}`, onchange: () => patch(todo, { status: done ? 'todo' : 'done' }) }), title,
-    h('span', { class: 'tag' }, todo.priority), h('button', { type: 'button', class: 'quiet', 'aria-label': `Delete ${todo.title}`, onclick: () => remove(todo) }, 'Delete'));
+  return h('li', { 'data-testid': 'todo', 'data-id': todo.id }, h('input', { type: 'checkbox', 'data-testid': 'todo-done', checked: done, 'aria-label': `Finish ${todo.title}`, onchange: () => patch(todo, { status: done ? 'todo' : 'done' }) }), title,
+    h('span', { class: 'tag', 'data-testid': 'todo-priority' }, todo.priority), h('button', { type: 'button', class: 'quiet', 'data-testid': 'delete-todo', 'aria-label': `Delete ${todo.title}`, onclick: () => remove(todo) }, 'Delete'));
 }
 function draw() {
   const shown = items.filter((todo) => filter === 'all' || (todo.status === 'done') === (filter === 'done'));

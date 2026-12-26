@@ -9,7 +9,7 @@ for (const [opener, dialog] of [['open-outer', 'outer'], ['open-inner', 'inner']
 for (const name of ['outer', 'inner', 'panel']) on(`close-${name}`, 'click', () => byId(name).close());
 
 function toast(kind, text) {
-  const message = h('div', { class: `notice row ${kind === 'error' ? 'bad' : ''}`, 'data-testid': 'toast', 'data-kind': kind }, text, h('button', { type: 'button', class: 'quiet', 'aria-label': 'Close message', onclick: () => message.remove() }, 'Close'));
+  const message = h('div', { class: `notice row ${kind === 'error' ? 'bad' : ''}`, 'data-testid': 'toast', 'data-kind': kind }, text, h('button', { type: 'button', class: 'quiet', 'data-testid': 'close-toast', 'aria-label': 'Close message', onclick: () => message.remove() }, 'Close'));
   byId('toasts').append(message);
   if (kind === 'success') setTimeout(() => message.remove(), 3000);
 }

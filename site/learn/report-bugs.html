@@ -1,0 +1,45 @@
+<!--{"title": "Report bugs people can fix", "order": 12, "script": true, "summary": "Write a report that a developer can act on without asking you anything.",
+"quiz": [
+{"question": "Which title is best?", "options": ["Discount broken", "URGENT!!! Checkout doesn’t work", "Order of exactly 10 tickets gets no group discount"], "answer": 2, "why": "It says what happens and when, so people can find it and judge it from a list."},
+{"question": "A typo in the company name on the home page. How do you rate it?", "options": ["Low severity, high priority", "High severity, low priority", "Critical, both"], "answer": 0, "why": "It does no damage, but everyone sees it. Severity is the damage, and priority is how soon to fix it."},
+{"question": "An automated test failed. What do you do before you report a bug?", "options": ["Report it at once", "Repeat it by hand and rule out the test itself", "Run it until it passes"], "answer": 1, "why": "Then the report describes the product, and the developer can repeat it without your test code."}],
+"tasks": ["Find a bug on the <a href=\"/practice/bug-hunt\">Bug hunt</a> page and write its report above.", "Ask a colleague to repeat the bug using only your report.", "Write an automated test that fails because of the bug, and name it in the report."]}-->
+<p>The person who fixes a bug has to see it first. A good report lets them do that in a minute.</p>
+<h2>Before you write</h2>
+<ol>
+<li>Repeat it. Does it happen every time, or in 3 of 10 tries?</li>
+<li>Find the shortest way there. Remove each step that doesn’t matter.</li>
+<li>Find where it starts. If 10 tickets go wrong, try 9 and 11.</li>
+<li>Search for an existing report.</li>
+</ol>
+<h2>What to put in it</h2>
+<ul>
+<li><strong>Title.</strong> What happens, and when.</li>
+<li><strong>Where.</strong> Environment, version, browser, user role.</li>
+<li><strong>Steps.</strong> Numbered, from a known start, with the exact values.</li>
+<li><strong>Expected</strong>, and the rule that says so.</li>
+<li><strong>Actual.</strong> What you saw, with the exact message.</li>
+<li><strong>Evidence.</strong> Screenshot, trace, request and reply. Remove passwords, tokens and customer data.</li>
+<li><strong>Severity.</strong> How much damage it does. Priority, or how soon to fix it, is usually the product owner’s call.</li>
+</ul>
+<p>One bug for each report. Describe what happened and leave blame and guesses out. If you have an idea about the cause, mark it as an idea.</p>
+<h2>Build a report</h2>
+<section class="card" data-testid="report"><p data-testid="report-help">Practise with a bug from the <a data-testid="report-bug-hunt" href="/practice/bug-hunt" target="_blank">Bug hunt</a> page. Nothing you write is sent anywhere. It stays in this browser.</p>
+<form id="report-form" data-testid="report-form" class="stack">
+<div class="field" data-testid="report-title-field"><label for="report-title" data-testid="report-title-label">Title</label><input id="report-title" name="title" data-testid="report-title" autocomplete="off"></div>
+<div class="field" data-testid="report-where-field"><label for="report-where" data-testid="report-where-label">Where you saw it</label><input id="report-where" name="where" data-testid="report-where" placeholder="Environment, version, browser" autocomplete="off"></div>
+<div class="field" data-testid="report-steps-field"><label for="report-steps" data-testid="report-steps-label">Steps, one on each line</label><textarea id="report-steps" name="steps" rows="4" data-testid="report-steps"></textarea></div>
+<div class="field" data-testid="report-expected-field"><label for="report-expected" data-testid="report-expected-label">What should happen, and why</label><textarea id="report-expected" name="expected" rows="2" data-testid="report-expected"></textarea></div>
+<div class="field" data-testid="report-actual-field"><label for="report-actual" data-testid="report-actual-label">What happens</label><textarea id="report-actual" name="actual" rows="2" data-testid="report-actual"></textarea></div>
+<div class="field" data-testid="report-often-field"><label for="report-often" data-testid="report-often-label">How often</label><select id="report-often" name="often" data-testid="report-often"><option value="" data-testid="report-often-option">Choose</option><option data-testid="report-often-option">Every time</option><option data-testid="report-often-option">Sometimes</option><option data-testid="report-often-option">Seen once</option></select></div>
+<div class="field" data-testid="report-severity-field"><label for="report-severity" data-testid="report-severity-label">Severity</label><select id="report-severity" name="severity" data-testid="report-severity"><option value="" data-testid="report-severity-option">Choose</option><option data-testid="report-severity-option">Critical: data loss, security, or nobody can work</option><option data-testid="report-severity-option">Major: an important function gives a wrong result</option><option data-testid="report-severity-option">Minor: there is an easy way around it</option><option data-testid="report-severity-option">Trivial: appearance only</option></select></div>
+<div class="field" data-testid="report-evidence-field"><label for="report-evidence" data-testid="report-evidence-label">Evidence</label><textarea id="report-evidence" name="evidence" rows="2" data-testid="report-evidence" placeholder="Links to a screenshot, a trace or a failing test"></textarea></div>
+</form>
+<div class="row" data-testid="report-actions"><button type="button" id="report-copy" data-testid="report-copy">Copy</button><button type="button" class="plain" id="report-download" data-testid="report-download">Download</button><button type="button" class="plain" id="report-example" data-testid="report-example">Show an example</button><button type="button" class="plain" id="report-clear" data-testid="report-clear">Clear</button></div>
+<h3 data-testid="report-checks-title">Is it ready?</h3>
+<ul id="report-checks" class="report-checks" data-testid="report-checks"></ul>
+<h3 data-testid="report-preview-title">Your report</h3>
+<pre id="report-preview" class="wide" data-testid="report-preview" tabindex="0" role="region" aria-label="Your report"></pre>
+</section>
+<h2>After you send it</h2>
+<p>Test the fix yourself, in the place where you found the bug. Check what is close to it as well. Then keep the automated test, so the bug can’t come back unnoticed.</p>

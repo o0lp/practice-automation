@@ -17,6 +17,12 @@ Give each test its own id, and use the same id in the browser and the API client
 
 A sandbox holds up to 300 items in each collection.
 
+## Test ids
+
+Every element has a `data-testid`, except the text inside a paragraph and the API page’s list of routes, which Swagger UI draws. Elements that repeat, such as rows, share one id, so narrow them down by text. Press “Inspect elements” on any page to see an element’s id and copy a locator.
+
+On `/practice/locator-challenges` the buttons have none, because finding them is the exercise. Open it with `?testids=on` to show them.
+
 ## Users
 
 | Username | What happens |
@@ -63,4 +69,4 @@ new WebDriverWait(driver, TimeSpan.FromSeconds(10))
 
 ## Covering the whole site
 
-`/catalog.json` lists every page with its address, suggested tests and the test ids in its HTML. Test ids that a script adds later, such as table rows, are not in the list. `/openapi.json` lists every API route. A suite can read both and fail when something has no test.
+`/catalog.json` lists every practice page with its address, suggested tests and the test ids in its HTML. Test ids that a script adds later, such as table rows, are not in the list. `/openapi.json` lists every API route. A suite can read both and fail when something has no test.

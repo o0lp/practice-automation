@@ -1,8 +1,8 @@
 <!--{"title": "Practice Automation", "summary": "Web pages and an API built for practising test automation."}-->
-<section class="hero">
-<h1>A website made for practising test automation</h1>
-<p>{{pageCount}} web pages and {{routeCount}} API routes for practising with Playwright, Selenium, Cypress or anything else that drives a browser or sends a request. Free, with no account.</p>
-<div class="row"><a class="button" href="/guide">Read the guide</a><a href="/api-docs">Browse the API</a></div>
+<section data-testid="hero-section" class="hero">
+<h1 data-testid="hero-heading">Learn and practise test automation</h1>
+<p data-testid="hero-text">A course that goes from an empty folder to full regression in a pipeline, with {{pageCount}} web pages and {{routeCount}} API routes to practise on. Use Playwright, Selenium, Cypress or anything else that drives a browser or sends a request. Free, with no account.</p>
+<div class="row"><a data-testid="start-learning-link" class="button" href="/learn">Start the course</a><a data-testid="read-the-guide-link" href="/guide">How this site works</a><a data-testid="browse-the-api-link" href="/api-docs">Browse the API</a></div>
 </section>
-<div class="row"><label for="page-filter">Find a page</label><input id="page-filter" data-testid="page-filter" type="search" placeholder="drag, upload, iframe…"><span id="page-filter-status" data-testid="page-filter-status" role="status"></span></div>
+<div class="row"><label data-testid="page-filter-label" for="page-filter">Find a page</label><input id="page-filter" data-testid="page-filter" type="search" placeholder="drag, upload, iframe…"><span id="page-filter-status" data-testid="page-filter-status" role="status"></span></div>
 {{pages}}

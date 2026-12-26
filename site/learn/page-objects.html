@@ -1,0 +1,23 @@
+<!--{"title": "Set up page objects", "order": 6, "summary": "Keep locators in one place, so a changed page means one fix.",
+"quiz": [
+{"question": "What belongs in a page object?", "options": ["Locators and what a user can do on the page", "The expected results of each test", "The test data"], "answer": 0, "why": "The page object knows how. The test knows what should happen."},
+{"question": "The same date picker is on six pages. Where does its code go?", "options": ["Copied into six page objects", "In its own class, which the six pages use", "In a base page that all pages inherit from"], "answer": 1, "why": "Small parts that you can combine stay simple. A base page that does everything does not."},
+{"question": "What is the best name for this method?", "options": ["clickBlueButton", "signIn", "fillFormAndClickAndWait"], "answer": 1, "why": "Name what the user wants. The clicks behind it can change."}],
+"tasks": ["Write a page object for <a href=\"/practice/register\">Registration</a>.", "Write a class for one row of the <a href=\"/practice/data-grid\">Data grid</a>.", "Use both in tests that contain no locators."]}-->
+<p>A page object is a class that stands for one page. It holds the locators and offers what a user can do there. When the login page changes, you fix one file instead of forty tests.</p>
+<h2>The page</h2>
+{{code:page-object}}
+<h2>The test</h2>
+<p>The test reads like a description of what should happen. It never mentions a selector for something the page object covers.</p>
+{{code:page-object-test}}
+<h2>Parts that repeat</h2>
+<p>Give a card, a row or a menu its own class, and let it search only inside itself. The test can then say which product it means without counting.</p>
+{{code:component}}
+<h2>Rules that keep them useful</h2>
+<ul>
+<li>Keep checks in the tests. A page object may wait, and may return what it sees.</li>
+<li>Offer actions such as “sign in”, not one method for each click.</li>
+<li>Add what a test needs today. Don’t describe the whole page in advance.</li>
+<li>Prefer combining small classes to a deep tree of base classes.</li>
+<li>For a page that one short test visits, skip the page object.</li>
+</ul>

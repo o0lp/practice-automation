@@ -17,10 +17,10 @@ function draw() {
   const length = new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate();
   const days = Array.from({ length }, (_, i) => new Date(shown.getFullYear(), shown.getMonth(), i + 1));
   byId('days').replaceChildren(
-    ...['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((name) => h('span', {}, name)),
+    ...['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((name) => h('span', { 'data-testid': 'weekday' }, name)),
     ...Array.from({ length: shown.getDay() }, () => h('span')),
     ...days.map((day) => h('button', {
-      type: 'button', 'data-date': iso(day), disabled: day.getDay() % 6 === 0,
+      type: 'button', 'data-testid': 'day', 'data-date': iso(day), disabled: day.getDay() % 6 === 0,
       'aria-label': day.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
       onclick: () => { byId('delivery').value = iso(day); toggle(false); opener.focus(); },
     }, String(day.getDate()))),

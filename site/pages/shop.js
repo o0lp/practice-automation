@@ -12,9 +12,9 @@ async function loadProducts() {
   if (request !== latest) return;
   say('shop-status', `${data.total} ${data.total === 1 ? 'product' : 'products'}`);
   byId('products').replaceChildren(...data.items.map((product) => h('li', { 'data-testid': 'product', 'data-id': product.id },
-    h('h3', { 'data-testid': 'product-name' }, product.name), h('p', {}, product.description), h('span', { 'data-testid': 'product-price' }, money(product.price)),
+    h('h3', { 'data-testid': 'product-name' }, product.name), h('p', { 'data-testid': 'product-description' }, product.description), h('span', { 'data-testid': 'product-price' }, money(product.price)),
     h('span', { class: 'hint', 'data-testid': 'product-stock' }, product.stock ? `${product.stock} in stock` : 'Out of stock'),
-    h('button', { type: 'button', disabled: product.stock === 0, 'aria-label': `Add to cart: ${product.name}`, onclick: () => change('/cart/items', 'POST', { productId: product.id }) }, 'Add to cart'))));
+    h('button', { type: 'button', 'data-testid': 'add-to-cart', disabled: product.stock === 0, 'aria-label': `Add to cart: ${product.name}`, onclick: () => change('/cart/items', 'POST', { productId: product.id }) }, 'Add to cart'))));
 }
 
 function drawCart(cart) {
@@ -24,10 +24,10 @@ function drawCart(cart) {
   byId('checkout').disabled = cart.count === 0;
   if (cart.count === 0) byId('checkout-section').hidden = true;
   byId('cart-lines').replaceChildren(...cart.items.map((item) => h('tr', { 'data-testid': 'cart-line' },
-    h('td', {}, item.name),
-    h('td', {}, h('input', { type: 'number', min: 1, max: 99, value: item.quantity, 'aria-label': `Quantity of ${item.name}`, 'data-testid': 'cart-quantity', onchange: ({ target }) => change(`/cart/items/${item.productId}`, 'PATCH', { quantity: Number(target.value) }) })),
-    h('td', { class: 'number' }, money(item.lineTotal)),
-    h('td', {}, h('button', { type: 'button', class: 'quiet', 'aria-label': `Remove ${item.name}`, onclick: () => change(`/cart/items/${item.productId}`, 'DELETE') }, 'Remove')))));
+    h('td', { 'data-testid': 'cart-name' }, item.name),
+    h('td', { 'data-testid': 'cart-quantity-cell' }, h('input', { type: 'number', min: 1, max: 99, value: item.quantity, 'aria-label': `Quantity of ${item.name}`, 'data-testid': 'cart-quantity', onchange: ({ target }) => change(`/cart/items/${item.productId}`, 'PATCH', { quantity: Number(target.value) }) })),
+    h('td', { class: 'number', 'data-testid': 'cart-line-total' }, money(item.lineTotal)),
+    h('td', { 'data-testid': 'cart-actions' }, h('button', { type: 'button', class: 'quiet', 'data-testid': 'remove-from-cart', 'aria-label': `Remove ${item.name}`, onclick: () => change(`/cart/items/${item.productId}`, 'DELETE') }, 'Remove')))));
   for (const name of ['subtotal', 'shipping', 'tax', 'total']) say(name, money(cart[name]));
   say('discount', cart.discount ? `−${money(cart.discount)}` : money(0));
 }

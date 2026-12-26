@@ -1,18 +1,18 @@
 <!--{"title": "Links and images", "category": "elements", "order": 5, "summary": "Links that open, jump, download, redirect or fail, plus images that load and don’t.",
 "scenarios": ["Follow a link that opens a new tab and check its title.", "Jump to a section and check that it is in view.", "Check every link on the page for a status below 400, and find the broken one.", "Find the image that did not load.", "Scroll to the lazy image and check that it loads."]}-->
 <div class="cards">
-<section class="card"><h2>Links</h2><ul>
-<li><a href="/guide" data-testid="same-tab">Open the guide</a></li>
-<li><a href="/guide" target="_blank" rel="noopener" data-testid="new-tab">Open the guide in a new tab</a></li>
-<li><a href="#far-section" data-testid="anchor">Jump to the last section</a></li>
-<li><a href="/api/downloads/notes.txt" download data-testid="download">Download the notes</a></li>
-<li><a href="/api/redirect/3" data-testid="redirect">Follow three redirects</a></li>
-<li><a href="/practice/no-such-page" data-testid="broken">Open a page that doesn’t exist</a></li>
-<li><a href="/api/status/500" data-testid="server-error">Open a page that fails</a></li>
+<section data-testid="links-section" class="card"><h2 data-testid="links-heading">Links</h2><ul data-testid="links-list">
+<li data-testid="links-item"><a href="/guide" data-testid="same-tab">Open the guide</a></li>
+<li data-testid="links-item"><a href="/guide" target="_blank" rel="noopener" data-testid="new-tab">Open the guide in a new tab</a></li>
+<li data-testid="links-item"><a href="#far-section" data-testid="anchor">Jump to the last section</a></li>
+<li data-testid="links-item"><a href="/api/downloads/notes.txt" download data-testid="download">Download the notes</a></li>
+<li data-testid="links-item"><a href="/api/redirect/3" data-testid="redirect">Follow three redirects</a></li>
+<li data-testid="links-item"><a href="/practice/no-such-page" data-testid="broken">Open a page that doesn’t exist</a></li>
+<li data-testid="links-item"><a href="/api/status/500" data-testid="server-error">Open a page that fails</a></li>
 </ul></section>
-<section class="card"><h2>Images</h2><div class="row">
+<section data-testid="images-section" class="card"><h2 data-testid="images-heading">Images</h2><div class="row">
 <img src="/assets/icon.svg" alt="Practice Automation logo" width="72" height="72" data-testid="good-image">
 <img src="/assets/missing.png" alt="Missing picture" width="110" height="72" data-testid="broken-image"></div></section>
 </div>
 <div style="height:120vh;border-left:2px dashed var(--line)" aria-hidden="true"></div>
-<section class="card" id="far-section" data-testid="far-section"><h2>The last section</h2><p>You made it. The image below loads only when you get close.</p><img src="/assets/icon.svg?lazy" loading="lazy" alt="Lazy logo" width="72" height="72" data-testid="lazy-image"></section>
+<section class="card" id="far-section" data-testid="far-section"><h2 data-testid="far-heading">The last section</h2><p data-testid="far-text">You made it. The image below loads only when you get close.</p><img src="/assets/icon.svg?lazy" loading="lazy" alt="Lazy logo" width="72" height="72" data-testid="lazy-image"></section>

@@ -5,9 +5,9 @@ const tree = byId('tree');
 
 function build(name, children) {
   const isFolder = children !== undefined;
-  const label = h('span', { class: 'line' }, h('span', { class: 'twist', 'aria-hidden': 'true' }, isFolder ? '▸' : ''), h('input', { type: 'checkbox', tabindex: '-1', 'aria-label': name }), name);
+  const label = h('span', { class: 'line' }, h('span', { class: 'twist', 'aria-hidden': 'true' }, isFolder ? '▸' : ''), h('input', { type: 'checkbox', tabindex: '-1', 'aria-label': name, 'data-testid': `select-${name}` }), name);
   const item = h('li', { role: 'treeitem', tabindex: '-1', 'aria-label': name, 'aria-selected': 'false', 'aria-expanded': isFolder ? 'false' : null, 'data-testid': `node-${name}` }, label);
-  if (isFolder) item.append(h('ul', { role: 'group' }, ...(Array.isArray(children) ? children.map((child) => build(child)) : Object.entries(children).map(([key, value]) => build(key, value)))));
+  if (isFolder) item.append(h('ul', { role: 'group', 'data-testid': `children-${name}` }, ...(Array.isArray(children) ? children.map((child) => build(child)) : Object.entries(children).map(([key, value]) => build(key, value)))));
   return item;
 }
 tree.append(...Object.entries(FILES).map(([name, children]) => build(name, children)));

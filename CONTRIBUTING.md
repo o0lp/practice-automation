@@ -27,6 +27,24 @@ Planned work is in the [backlog](docs/backlog.md).
 
 The navigation, home page and `/catalog.json` pick the page up by themselves. So do the tests that check every page for errors, accessibility and phone width.
 
+## Add a lesson
+
+1. Create `site/learn/<slug>.html`. Its JSON comment needs a `title`, `order`, `summary`, `quiz` and `tasks`. Set `"script": true` if there is a script of the same name.
+2. Write plain HTML. The build adds test ids to headings, paragraphs, lists, tables and links. Give anything else one yourself.
+3. Show code with `{{code:name}}`. It comes from the lines between `lesson:name` and `end:name` in each project in `examples/`. `{{commands:create}}`, `{{commands:run}}` and `{{pipelines}}` come from `examples/examples.json`.
+
+Never type code into a lesson. CI runs the projects in `examples/`, so code from there is known to work.
+
+To run one, start the site and use its folder name:
+
+```shell
+node scripts/run-example.mjs playwright-python
+```
+
+## Add a language or a tool
+
+Add a folder to `examples/` with the same tests and the same `lesson:` names as the others, and an entry in `examples/examples.json`. Then add it to the `examples` job in `.github/workflows/ci.yml`, and to `TOOLS` and `WRITE` in `site/assets/inspect.js`. The lessons and pipelines pick it up by themselves.
+
 ## Add an API route
 
 Add a `route({ ... })` to a file in `src/routes/`. The same definition validates the request, serves it and documents it in `/openapi.json`. Then test it in `tests/api.spec.ts`.
@@ -36,7 +54,7 @@ A route that reads or changes data belongs in `sandboxed` in `src/definitions.ts
 ## Rules
 
 - **Test ids and API replies are a contract.** People’s tests depend on them. Add to them freely, but don’t rename or remove them without a new major version.
-- Every control that someone would automate has a `data-testid`, unless finding it is the exercise.
+- Every element has a `data-testid`, including the ones a script adds. A test checks this. The buttons in `locator-challenges` get theirs only with `?testids=on`, because finding them is the exercise.
 - Pages must pass the accessibility scan. The only exception is the form that is wrong on purpose.
 - Some things are broken on purpose: `bug-hunt`, the bad form in `accessibility`, the broken links and image in `links`, and `page-errors`. Don’t fix them.
 - Update the README, `docs/`, `site/guide.html` and `AGENTS.md` when a change makes them wrong.

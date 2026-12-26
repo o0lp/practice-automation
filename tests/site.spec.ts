@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 
+const lessons = readdirSync(new URL('../site/learn', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
 const slugs = readdirSync(new URL('../site/pages', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
 
 for (const slug of slugs) {
@@ -29,7 +30,7 @@ test('no page is wider than a phone', async ({ page, visit }) => {
   test.slow();
   await page.setViewportSize({ width: 375, height: 700 });
   const wide = [];
-  for (const slug of slugs) {
+  for (const slug of [...slugs, '../learn', ...lessons.map((lesson) => `../learn/${lesson}`)]) {
     await visit(slug);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(slug);
   }
@@ -47,7 +48,7 @@ test('the catalogue lists every page and the home page links to each', async ({ 
 
 test('links between pages work', async ({ page, request }) => {
   const seen = new Set<string>();
-  for (const path of ['/', '/guide', '/api-docs', ...slugs.map((slug) => `/practice/${slug}`)]) {
+  for (const path of ['/', '/learn', '/guide', '/api-docs', ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)]) {
     await page.goto(path);
     for (const href of await page.locator('a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) seen.add(href);
   }
@@ -88,3 +89,23 @@ test('the theme is remembered', async ({ page }) => {
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
+
+/** Everything a test might want to find. Text inside a paragraph, such as bold words, belongs to that paragraph. */
+const FINDABLE = 'a, button, input, select, option, textarea, summary, details, output, dialog, form, label, table, thead, tbody, tr, th, td, img, canvas, iframe, h1, h2, h3, p, ul, ol, li, dl, dt, dd, pre, section, article, aside, nav, header, footer, main, progress, meter, video, audio, [role]';
+
+for (const [name, paths] of Object.entries({
+  'practice pages': slugs.map((slug) => (slug === 'locator-challenges' ? `/practice/${slug}?testids=on` : `/practice/${slug}`)),
+  'other pages': ['/', '/learn', '/guide', '/api-docs', '/no-such-page', ...lessons.map((slug) => `/learn/${slug}`)],
+})) {
+  test(`every element on the ${name} has a test id`, async ({ page }) => {
+    test.slow();
+    const missing = [];
+    for (const path of paths) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+      // Swagger UI draws the list of API routes and has no test ids of its own.
+      missing.push(...await page.locator(`:is(${FINDABLE}):not([data-testid]):not(#swagger *):not(svg *)`).evaluateAll((elements, path) => elements.map((element) => `${path} ${element.outerHTML.slice(0, 90)}`), path));
+    }
+    expect(missing).toEqual([]);
+  });
+}

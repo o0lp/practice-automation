@@ -7,6 +7,19 @@ for (const button of $$('#shuffled button')) button.className = [...button.class
 // The answers live in this script and not in the page, so a locator can't cheat.
 const answers = new Map($$('[data-solves]').map((element) => { const { solves } = element.dataset; delete element.dataset.solves; return [element, solves]; }));
 delete $('[data-random-id]').dataset.randomId;
+
+// Finding these without a test id is the exercise, so they only get one when the visitor asks.
+if (new URLSearchParams(location.search).get('testids') === 'on') {
+  for (const card of $$('.card')) {
+    for (const element of $$(':is(button, ul, li, table, thead, tbody, tr, th, td):not([data-testid])', card)) {
+      element.dataset.testid = `${card.dataset.testid}-${answers.has(element) ? 'answer' : element.localName === 'button' ? 'decoy' : element.localName}`;
+    }
+  }
+  const link = $('[data-testid="testids-link"]');
+  link.textContent = 'Hide the test ids';
+  link.href = '?testids=off';
+}
+
 const solved = new Set();
 $('#challenges').addEventListener('click', ({ target }) => {
   const button = target.closest('button');

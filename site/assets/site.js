@@ -87,3 +87,17 @@ filter?.addEventListener('input', () => {
   for (const group of $$('.index-group')) group.hidden = !$('[data-page]:not([hidden])', group);
   $('#page-filter-status').textContent = shown ? `${shown} ${shown === 1 ? 'page' : 'pages'}` : 'No pages match.';
 });
+
+/** Reads and writes what this visitor has done. It stays in their browser. */
+export const saved = {
+  get: (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set: (key, value) => localStorage.setItem(key, JSON.stringify(value)),
+};
+
+const checks = $$('[data-check]');
+const checkText = (box) => box.closest('li').textContent.trim();
+const checkKey = `ticked:${location.pathname}`;
+for (const box of checks) {
+  box.checked = saved.get(checkKey, []).includes(checkText(box));
+  box.addEventListener('change', () => saved.set(checkKey, checks.filter((each) => each.checked).map(checkText)));
+}

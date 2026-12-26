@@ -1,0 +1,22 @@
+<!--{"title": "Wait for the right thing", "order": 5, "summary": "Stop using fixed pauses, and wait for what the user waits for.",
+"quiz": [
+{"question": "What is wrong with a pause of five seconds?", "options": ["Nothing, if it is long enough", "It is slow on good days and too short on bad ones", "It uses too much memory"], "answer": 1, "why": "A wait that checks again and again continues at once when the page is ready, and gives a slow page more time."},
+{"question": "A spinner disappears and then the results show. What do you wait for?", "options": ["The spinner to appear", "The results you are about to use", "The network to be quiet"], "answer": 1, "why": "Wait for the state you need. The spinner can come and go before your test looks."}],
+"tasks": ["Automate three examples on <a href=\"/practice/dynamic-loading\">Dynamic loading</a> without a fixed pause.", "Search a project you know for <code>sleep</code> and replace one."]}-->
+<p>Pages change after they load. A test that looks too early fails, although nothing is wrong. That is the most common cause of tests that fail now and then.</p>
+{{code:waits}}
+<h2>What your tool does for you</h2>
+<ul>
+<li><strong>Playwright</strong> waits before each action until the element is visible, still and enabled. Its <code>expect</code> checks keep trying. A plain comparison of a value you read earlier does not.</li>
+<li><strong>Cypress</strong> repeats a query and the <code>should</code> that follows it.</li>
+<li><strong>Selenium</strong> waits only when you ask it to. Wait after everything that changes the page. Don’t combine implicit and explicit waits, because the times add up in ways that are hard to predict.</li>
+</ul>
+<h2>Good things to wait for</h2>
+<ul>
+<li>The text, row or message that the next step needs.</li>
+<li>A button that becomes enabled.</li>
+<li>A certain number of rows, not just the first.</li>
+<li>For work in the background: ask the API until it is done, with a time limit.</li>
+</ul>
+<h2>Set limits on purpose</h2>
+<p>Keep one default limit for the project. Give a longer one to the single step that needs it, and say why. Raising the default hides slow pages and makes every real failure take longer.</p>

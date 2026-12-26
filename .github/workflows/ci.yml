@@ -56,6 +56,50 @@ jobs:
       # Builds the bundle and checks the Cloudflare configuration without deploying.
       - run: npm run deploy:check
 
+  # The lessons show this code, so it has to work.
+  examples:
+    name: Example (${{ matrix.example }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { example: playwright-csharp, runtime: dotnet }
+          - { example: selenium-csharp, runtime: dotnet }
+          - { example: playwright-java, runtime: java }
+          - { example: selenium-java, runtime: java }
+          - { example: playwright-python, runtime: python }
+          - { example: selenium-python, runtime: python }
+          - { example: playwright-typescript, runtime: node }
+          - { example: cypress-javascript, runtime: node }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        if: ${{ matrix.runtime == 'dotnet' }}
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v6
+        if: ${{ matrix.runtime == 'java' }}
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-python@v7
+        if: ${{ matrix.runtime == 'python' }}
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - name: Start the site
+        run: |
+          npm run dev > site.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf http://localhost:8787/api/health; do sleep 1; done'
+      - run: node scripts/run-example.mjs ${{ matrix.example }}
+      - if: ${{ failure() }}
+        run: cat site.log
+
   deploy:
     name: Deploy
     needs: [test, pack]

@@ -5,8 +5,12 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | Path | What it holds |
 | --- | --- |
 | `site/pages` | One HTML file for each practice page, with an optional script of the same name |
+| `site/learn` | One HTML file for each lesson in the course |
+| `examples` | A test project for each language and tool, which the lessons quote |
 | `site/frames` | Pages shown inside iframes and pop-up windows |
 | `site/assets` | The shared stylesheet, helpers and icon |
+| `site/assets/inspect.js` | The element inspector |
+| `scripts/pipelines.mjs` | Writes the pipeline files that the course shows |
 | `scripts/build.mjs` | Turns `site/` into `dist/`, and writes `/openapi.json` and `/catalog.json` |
 | `src/index.ts` | The entry point, and the `Sandbox` class that stores data |
 | `src/registry.ts` | `route()`, which validates, serves and documents a route from one definition |
@@ -17,6 +21,10 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 ## Decisions
 
 **No front-end framework.** Pages are plain HTML and small scripts, so what a visitor sees in the browser’s developer tools is what is in this repository.
+
+**Lessons quote code that runs.** The build copies marked parts of `examples/` into the lessons, and CI runs every project in it. The install and test commands in the pipelines are the same ones that CI runs. CI does not run the generated Azure, GitLab and Jenkins files themselves.
+
+**Progress stays in the browser.** Ticked tasks, finished lessons and bug report drafts are in local storage. Nothing is sent to the server.
 
 **One Durable Object for each sandbox.** A Durable Object is a small server with its own storage. Each sandbox gets one, so tests can’t see each other’s data. Its data is saved as one value, and only after a change, which keeps writes low. An alarm deletes it later.
 

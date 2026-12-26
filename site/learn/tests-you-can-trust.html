@@ -1,0 +1,27 @@
+<!--{"title": "Write tests you can trust", "order": 9, "summary": "Best practices, and what to do with a test that fails now and then.",
+"quiz": [
+{"question": "A test fails once a week and passes when you run it again. What is it?", "options": ["Bad luck", "A bug in the test or in the product, which you haven’t found yet", "A reason to add three retries"], "answer": 1, "why": "Users meet timing bugs too. Find the cause before you decide which one it is."},
+{"question": "The build has been red for two weeks and nobody looks. What do you fix first?", "options": ["Add more tests", "Get it green, and set aside what you can’t fix today with a ticket and a date", "Send more notifications"], "answer": 1, "why": "People stop reading a report that is always red, and then it finds nothing."}],
+"tasks": ["Compare one of your tests with the review list above.", "Make a test for <a href=\"/practice/popups\">Unexpected pop-ups</a> that passes 20 times in a row.", "Agree with your team on who looks at a failed run, and how soon."]}-->
+<h2>Review list</h2>
+<ul>
+<li>The name says what should happen.</li>
+<li>It checks one behaviour, and it has been seen to fail.</li>
+<li>It runs alone, in any order, and next to the others.</li>
+<li>It has no fixed pauses, no positions and no copied selectors.</li>
+<li>There is no <code>if</code> in it. A test that takes different paths doesn’t know what it expects.</li>
+<li>A failure leaves enough evidence to explain it.</li>
+<li>Someone else can read it without asking.</li>
+</ul>
+<h2>When a test fails now and then</h2>
+<ol>
+<li><strong>Look at the evidence.</strong> A trace, screenshot or video shows what the page looked like at that moment.</li>
+<li><strong>Repeat it.</strong> Run it 50 times, alone and next to the others. Slow down the network.</li>
+<li><strong>Name the cause.</strong> It is usually a missing wait, shared data, a test that relies on order, an animation, or the time of day.</li>
+<li><strong>Fix that cause.</strong> If the product is at fault, report a bug.</li>
+<li><strong>If it has to wait,</strong> set the test aside with a ticket, an owner and a date. Don’t leave it failing in the main run.</li>
+</ol>
+<h2>Retries</h2>
+<p>One retry in the pipeline can keep a team moving. It also hides problems, so count the tests that needed one and work that number down.</p>
+<h2>Treat tests as code</h2>
+<p>Review them, keep them tidy and delete the ones that no longer earn their time. When the product changes on purpose, change the test in the same pull request.</p>
