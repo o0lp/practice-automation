@@ -2,13 +2,13 @@
 using Fetchly;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
+using Softly.Automation.NUnit;
 using Softly.Extensions;
-using Softly.NUnit;
 using Waitr.Selenium;
 
 namespace PracticeTests.Tests;
 
-public sealed class ToolkitTests : SoftlyNUnitTest
+public sealed class ToolkitTests : SoftlyTest
 {
     private static readonly string BaseUrl = Environment.GetEnvironmentVariable("BASE_URL") ?? "http://localhost:8787";
 

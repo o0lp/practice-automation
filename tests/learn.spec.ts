@@ -33,11 +33,11 @@ test('the chosen language shows in every lesson', async ({ page }) => {
 });
 
 test('each language has the code for every shared example', async ({ request }) => {
-  // The toolkit is made of C# packages, so it exists only there.
+  // The toolkit and its template are C# packages, so they exist only there.
   for (const slug of lessons) {
     const html = await (await request.get(`/learn/${slug}`)).text();
     for (const block of html.split('<div class="code" ').slice(1)) {
-      if (block.startsWith('data-testid="code-toolkit"')) continue;
+      if (/^data-testid="code-(toolkit|template)"/.test(block)) continue;
       const languages = new Set([...block.matchAll(/data-language="([^"]+)"/g)].map(([, language]) => language));
       const expected = Object.keys(examples).filter((name) => name !== 'cypress-javascript' || !block.startsWith('data-testid="code-parallel"'));
       expect([...languages].sort(), `${slug}: ${block.slice(0, 40)}`).toEqual(expected.sort());

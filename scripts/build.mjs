@@ -130,6 +130,7 @@ ${versions.map((version, index) => `<div data-testid="code-version"${index ? ' h
 
 const COMMANDS = {
   create: ({ create }) => create.join('\n'),
+  template: ({ template }) => template?.join('\n'),
   run: ({ all, one, smoke }) => `# Everything\n${all}\n\n# Only the smoke tests\n${smoke}\n\n# Only the tests about the cart\n${one}`,
 };
 
@@ -139,7 +140,7 @@ const fillLesson = (slug, body) => body
     if (!snippets[name]) throw new Error(`${slug} uses the example ${name}, which is not in examples/.`);
     return codeBlock(name, snippets[name]);
   })
-  .replace(/\{\{commands:(\w+)\}\}/g, (_, name) => codeBlock(name, Object.entries(examples).map(([variant, example]) => ({ variant, code: COMMANDS[name](example) }))))
+  .replace(/\{\{commands:(\w+)\}\}/g, (_, name) => codeBlock(name, Object.entries(examples).map(([variant, example]) => ({ variant, code: COMMANDS[name](example) })).filter(({ code }) => code)))
   .replace('{{pipelines}}', () => codeBlock('pipelines', Object.entries(examples).flatMap(([variant, example]) => Object.entries(PIPELINES).map(([system, write]) => ({ variant, system, code: write(example) })))));
 
 /** Gives every element in written text a test id, so authors don't have to. */

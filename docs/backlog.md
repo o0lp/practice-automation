@@ -22,9 +22,9 @@ The site will live on a subdomain of `o0lp.com`. The suggested name is `practice
 
 **Done when** `https://practice.o0lp.com` serves the pages and the API, and anything else on `o0lp.com` still works.
 
-### 3. Cover the site with QA.Automation
+### 3. Cover the site with Softly.Automation
 
-Build smoke and regression suites with [QA.Automation](https://github.com/o0lp/automation-framework) that cover the whole site. This starts once the site is deployed.
+Build smoke and regression suites with [Softly.Automation](https://github.com/o0lp/automation-framework) that cover the whole site. This starts once the site is deployed.
 
 **Done when** every page in `/catalog.json` and every route in `/openapi.json` has a test, and the suite fails if one has none.
 

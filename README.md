@@ -40,7 +40,7 @@ await page.GotoAsync($"http://localhost:8787/practice/todo-list?sandbox={sandbox
 await Expect(page.GetByText("Added by the API")).ToBeVisibleAsync();
 ```
 
-These repositories pair well with it: [QA.Automation](https://github.com/o0lp/automation-framework), [Softly](https://github.com/o0lp/softly), [Fetchly](https://github.com/o0lp/fetchly) and [Waitr](https://github.com/o0lp/waitr).
+These repositories pair well with it: [Softly.Automation](https://github.com/o0lp/automation-framework), [Softly](https://github.com/o0lp/softly), [Fetchly](https://github.com/o0lp/fetchly) and [Waitr](https://github.com/o0lp/waitr).
 
 ## Documentation
 

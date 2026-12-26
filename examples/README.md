@@ -4,8 +4,8 @@ The same tests in each language, written against this site. The course at `/lear
 
 | Folder | Language | Tool |
 | --- | --- | --- |
-| `playwright-csharp` | C# | Playwright, NUnit |
-| `selenium-csharp` | C# | Selenium, NUnit, with [Fetchly](https://github.com/o0lp/fetchly) and [Softly](https://github.com/o0lp/softly) |
+| `playwright-csharp` | C# | Playwright, NUnit, [Softly.Automation](https://github.com/o0lp/automation-framework) |
+| `selenium-csharp` | C# | Selenium, NUnit, [Softly.Automation](https://github.com/o0lp/automation-framework) |
 | `playwright-java` | Java | Playwright, JUnit |
 | `selenium-java` | Java | Selenium, JUnit, REST Assured |
 | `playwright-python` | Python | Playwright, pytest |
