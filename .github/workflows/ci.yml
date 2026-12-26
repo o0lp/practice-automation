@@ -59,6 +59,7 @@ jobs:
   # The lessons show this code, so it has to work.
   examples:
     name: Example (${{ matrix.example }})
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
