@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      live_url:
+        description: Test this copy of the site instead of the usual address
 
 permissions:
   contents: read
@@ -15,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  LIVE_URL: https://practice-automation.o0lp.com
+  LIVE_URL: ${{ inputs.live_url || 'https://practice-automation.o0lp.com' }}
   WRANGLER_SEND_METRICS: false
 
 jobs:
@@ -102,6 +105,44 @@ jobs:
       - if: ${{ failure() }}
         run: cat site.log
 
+  # Fails when a page, route, control or suggested test has no passing test. See automation/README.md.
+  automation:
+    name: Smoke & regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci
+      - name: Start the site
+        run: |
+          npm run dev > site.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf http://localhost:8787/api/health; do sleep 1; done'
+      - run: dotnet build -c Release
+        working-directory: automation
+      - run: pwsh automation/Suites/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+      - run: dotnet run --project Runner -c Release --no-build -- smoke
+        working-directory: automation
+      - run: dotnet run --project Runner -c Release --no-build -- regression
+        working-directory: automation
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        run: cat automation/results/*/summary.md automation/results/*/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: automation-results
+          path: automation/results
+          retention-days: 7
+      - if: ${{ failure() }}
+        run: cat site.log
+
   deploy:
     name: Deploy
     needs: [test, pack]
@@ -161,4 +202,38 @@ jobs:
         with:
           name: playwright-report-live
           path: playwright-report
+          retention-days: 7
+
+  live-automation:
+    name: Smoke & regression on the live site
+    needs: deploy
+    if: ${{ !cancelled() && (needs.deploy.outputs.deployed == 'true' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build -c Release
+        working-directory: automation
+      - run: pwsh automation/Suites/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+      # A new address needs a few minutes for its DNS record and certificate.
+      - run: curl --silent --show-error --fail --retry 30 --retry-all-errors --retry-delay 20 --max-time 20 "$LIVE_URL/api/health"
+      - run: dotnet run --project Runner -c Release --no-build -- smoke
+        working-directory: automation
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+      - run: dotnet run --project Runner -c Release --no-build -- regression
+        working-directory: automation
+        env:
+          BASE_URL: ${{ env.LIVE_URL }}
+      - name: Show the results
+        if: ${{ !cancelled() }}
+        run: cat automation/results/*/summary.md automation/results/*/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: automation-results-live
+          path: automation/results
           retention-days: 7
