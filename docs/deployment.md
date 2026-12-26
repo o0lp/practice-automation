@@ -1,11 +1,13 @@
 # Deployment
 
-The site is deployed to Cloudflare Workers. When something lands on `main`, the CI workflow tests it and then deploys it. Without the two secrets below, the deploy job skips itself and says so.
+The site runs on Cloudflare Workers at https://practice-automation.practice-automation.workers.dev. When something lands on `main`, the CI workflow tests it, deploys it and then runs all tests against the live site. Without the two secrets below, the deploy job skips itself and says so.
 
 ## Set it up once
 
-1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up). In the dashboard, open **Workers & Pages** once, which gives the account its `workers.dev` address.
-2. In the dashboard, open **Manage Account > Account API tokens** and choose **Create Token**. Pick the **Edit Cloudflare Workers** permissions and limit the token to your account. Cloudflare’s [own steps](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) have the details.
+This is done for the live site. You need it only for a copy of your own, which also needs its own address in `LIVE_URL` in `.github/workflows/ci.yml`.
+
+1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up). Open [**Workers & Pages**](https://dash.cloudflare.com/?to=/:account/workers-and-pages) once, which gives the account its `workers.dev` address.
+2. In the dashboard, open [**Account API tokens**](https://dash.cloudflare.com/?to=/:account/api-tokens) and select **Create Token**. Under **Permission policies**, open the **Custom** dropdown, select **Edit Cloudflare Workers** and limit the token to your account. Cloudflare’s [own steps](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) have the details.
 3. Copy your account ID from **Workers & Pages**.
 4. In this repository, under **Settings > Secrets and variables > Actions**, add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 5. Run the **CI** workflow on `main`. The last lines of the Deploy job show the address, which looks like `https://practice-automation.<your-subdomain>.workers.dev`.
@@ -13,6 +15,8 @@ The site is deployed to Cloudflare Workers. When something lands on `main`, the 
 To deploy from your own computer instead, run `npx wrangler login` and then `npm run deploy`.
 
 ## Check a deployed copy
+
+To test the live site again without deploying, run the **CI** workflow by hand on any branch. From your own computer:
 
 ```shell
 BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
