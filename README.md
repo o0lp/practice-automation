@@ -5,7 +5,7 @@
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
 
-**[Open the site](https://practice-automation.practice-automation.workers.dev)**
+**[Open the site](https://practice-automation.o0lp.com)**
 
 Learn test automation and practise it: a course, a website and an API, for any tool that drives a browser or sends a request.
 
@@ -53,7 +53,7 @@ These repositories pair well with it: [Softly.Automation](https://github.com/o0l
 - [Contributing](CONTRIBUTING.md): adding a page or an API route.
 - [Example projects](examples/README.md): the code from the course, ready to run.
 
-On the site, [`/learn`](https://practice-automation.practice-automation.workers.dev/learn) is the course, [`/guide`](https://practice-automation.practice-automation.workers.dev/guide) is the short version for visitors and [`/api-docs`](https://practice-automation.practice-automation.workers.dev/api-docs) lists every route.
+On the site, [`/learn`](https://practice-automation.o0lp.com/learn) is the course, [`/guide`](https://practice-automation.o0lp.com/guide) is the short version for visitors and [`/api-docs`](https://practice-automation.o0lp.com/api-docs) lists every route.
 
 ## License
 

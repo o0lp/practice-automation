@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  LIVE_URL: https://practice-automation.practice-automation.workers.dev
+  LIVE_URL: https://practice-automation.o0lp.com
   WRANGLER_SEND_METRICS: false
 
 jobs:
@@ -151,6 +151,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # A new address needs a few minutes for its DNS record and certificate.
+      - run: curl --silent --show-error --fail --retry 30 --retry-all-errors --retry-delay 20 --max-time 20 "$LIVE_URL/api/health"
       - run: npm test
         env:
           BASE_URL: ${{ env.LIVE_URL }}
