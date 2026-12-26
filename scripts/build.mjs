@@ -77,7 +77,7 @@ const layout = ({ title, summary, path, main, scripts = [], head = '' }) => `<!d
 ${main}
 </main>
 </div>
-<footer class="bottom" data-testid="site-footer"><span>Your sandbox: <code id="sandbox-id" data-testid="sandbox-id"></code></span><button type="button" class="quiet" id="sandbox-reset" data-testid="sandbox-reset">Reset my data</button><span id="sandbox-status" data-testid="sandbox-status" role="status"></span></footer>
+<footer class="bottom" data-testid="site-footer"><span>Your sandbox: <code id="sandbox-id" data-testid="sandbox-id"></code></span><button type="button" class="quiet" id="sandbox-reset" data-testid="sandbox-reset">Reset my data</button><span id="sandbox-status" data-testid="sandbox-status" role="status"></span><nav class="support" data-testid="support-links" aria-label="Support"><span data-testid="support-text">Free and open source. Support it:</span><a data-testid="github-sponsors" href="https://github.com/sponsors/o0lp">GitHub Sponsors</a><a data-testid="buy-me-a-coffee" href="https://buymeacoffee.com/greggismonb">Buy Me a Coffee</a></nav></footer>
 <script type="module" src="/assets/site.js"></script>
 <script type="module" src="/assets/inspect.js"></script>
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}

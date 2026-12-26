@@ -109,3 +109,9 @@ for (const [name, paths] of Object.entries({
     expect(missing).toEqual([]);
   });
 }
+
+test('every page links to both ways to support the site', async ({ page, visit }) => {
+  await visit('buttons');
+  await expect(page.getByTestId('github-sponsors')).toHaveAttribute('href', 'https://github.com/sponsors/o0lp');
+  await expect(page.getByTestId('buy-me-a-coffee')).toHaveAttribute('href', 'https://buymeacoffee.com/greggismonb');
+});

@@ -25,6 +25,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 - The branch rules on `main` require the CI job names `Build & test (ubuntu-latest)`, `Build & test (windows-latest)` and `Pack & validate`. Renaming a job blocks every pull request.
 - `dist/` is generated. Edit `site/` instead.
 - Node runs the TypeScript in `src/` directly during the build. Use `.ts` in relative imports, and no enums or parameter properties. Only `src/index.ts` may import from `cloudflare:workers`.
+- `site/assets/ready.js` loads last on every page and frame, and sets `data-ready` once the page’s other module scripts have finished. A script that never finishes keeps the page from being ready.
 - The content security policy in `site/_headers` blocks inline scripts and other sites. Put scripts in files.
 - Build elements with `h()` from `/assets/site.js`. Never put user input into `innerHTML`.
 - Bugs in `bug-hunt`, `accessibility`, `links` and `page-errors` are there on purpose, and tests check for them. Don’t fix them.

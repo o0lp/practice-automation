@@ -237,6 +237,8 @@ test.describe('sign-in', () => {
     await visit('inbox');
     await page.getByRole('button', { name: 'Reset your password' }).click();
     await page.getByTestId('mail-link').click();
+    await expect(page).toHaveURL(/reset-password/);
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     await page.getByTestId('password').fill('Compiler2');
     await page.getByTestId('save-password').click();
     await expect(page.getByTestId('reset-result')).toHaveText('Your password has been changed.');
@@ -416,6 +418,7 @@ test.describe('dialogs and windows', () => {
   test('windows and frames talk to the page', async ({ page, context, visit }) => {
     await visit('windows-and-tabs');
     const [child] = await Promise.all([context.waitForEvent('page'), page.getByTestId('open-window').click()]);
+    await expect(child.locator('html')).toHaveAttribute('data-ready', 'true');
     await child.getByTestId('child-text').fill('Hello');
     await child.getByTestId('child-send').click();
     await expect(page.getByTestId('window-result')).toHaveText('Message from window: Hello');
@@ -682,6 +685,29 @@ test.describe('quality checks', () => {
 });
 
 test.describe('apps', () => {
+  for (const [slug, control] of [['bank', 'transfer'], ['hotel', 'search'], ['shop', 'cart-count']] as const) {
+    test(`${slug} says it is ready only when its data has arrived`, async ({ page, visit }) => {
+      // A slow connection: replies take longer than the scripts need to load.
+      let finished = 0;
+      let started = 0;
+      await page.route('**/api/**', async (route) => { started++; await new Promise((resolve) => setTimeout(resolve, 700)); await route.continue(); });
+      page.on('requestfinished', (request) => { if (request.url().includes('/api/')) finished++; });
+      await visit(slug);
+      expect(started).toBeGreaterThan(0);
+      expect(finished).toBe(started);
+      await expect(page.getByTestId(control)).toBeVisible();
+    });
+  }
+
+  test('a to-do added before the list arrives is kept', async ({ page, sandbox }) => {
+    await page.route('**/api/todos?limit=100', async (route) => { const response = await route.fetch(); await new Promise((resolve) => setTimeout(resolve, 1500)); await route.fulfill({ response }); });
+    await page.goto(`/practice/todo-list?sandbox=${sandbox}`);
+    await page.getByTestId('new-title').fill('Early bird');
+    await page.getByTestId('add').click();
+    await expect(page.getByTestId('todo')).toHaveCount(6);
+    await expect(page.getByText('Early bird')).toBeVisible();
+  });
+
   test('an order goes through after a declined card', async ({ page, visit }) => {
     await visit('shop');
     await page.getByTestId('shop-search').fill('mug');

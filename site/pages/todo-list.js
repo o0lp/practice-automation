@@ -1,6 +1,7 @@
 import { $, $$, api, byId, h, on, say } from '/assets/site.js';
 
 let items = [];
+const loading = api('/todos?limit=100');
 let filter = 'all';
 const patch = async (todo, body) => { const { ok, data } = await api(`/todos/${todo.id}`, { method: 'PATCH', body }); if (ok) Object.assign(todo, data); draw(); };
 const remove = async (todo) => { await api(`/todos/${todo.id}`, { method: 'DELETE' }); items = items.filter((other) => other !== todo); draw(); };
@@ -28,6 +29,8 @@ function draw() {
 }
 $('#new-todo').addEventListener('submit', async (event) => {
   event.preventDefault();
+  // An item added before the list arrives would be lost when it does.
+  await loading;
   const { ok, data } = await api('/todos', { method: 'POST', body: { title: byId('new-title').value, priority: byId('new-priority').value } });
   if (!ok) return;
   items.push(data);
@@ -40,5 +43,5 @@ for (const button of $$('[data-filter]')) button.addEventListener('click', () =>
   draw();
 });
 on('clear-done', 'click', async () => { for (const todo of items.filter(({ status }) => status === 'done')) await remove(todo); });
-({ items } = (await api('/todos?limit=100')).data);
+({ items } = (await loading).data);
 draw();

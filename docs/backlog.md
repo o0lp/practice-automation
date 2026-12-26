@@ -4,27 +4,18 @@ Work we plan to do, most important first. When you finish an item, delete it in 
 
 ## Next
 
-### 1. Publish the site
+### 1. Move it to practice-automation.o0lp.com
 
-The site has never been deployed. Add the two Cloudflare secrets and run the CI workflow on `main`, as described in [Deployment](deployment.md#set-it-up-once).
+1. Add `o0lp.com` to the Cloudflare account that runs the site. Check that every DNS record was copied, above all the ones for email (MX, and the TXT records for SPF, DKIM and DMARC), or email could stop working.
+2. Turn off DNSSEC at the registrar if it is on, then change the domain’s nameservers to the two that Cloudflare names. Wait until the domain is active.
+3. Add the route from [Add your own domain](deployment.md#add-your-own-domain) to `wrangler.jsonc` and deploy.
+4. Put the address in the README, `LIVE_URL` in `.github/workflows/ci.yml`, [Deployment](deployment.md) and the GitHub repository’s website field.
 
-**Done when** the site answers at its `workers.dev` address and the tests pass against it with `BASE_URL`.
+**Done when** `https://practice-automation.o0lp.com` serves the pages and the API, and email and anything else on `o0lp.com` still work.
 
-### 2. Move it to practice.o0lp.com
+### 2. Cover the site with Softly.Automation
 
-The site will live on a subdomain of `o0lp.com`. The suggested name is `practice.o0lp.com`, because it is short, says what the site is for and suits both the pages and the API. It still needs a final yes from the owner. `playground.o0lp.com` is the runner-up. Avoid `test.` and `qa.`, which look like an internal staging site.
-
-1. Find out where the DNS for `o0lp.com` is managed now, and list every record, including the ones for email.
-2. Add `o0lp.com` to the Cloudflare account and copy those records across. Check them before the next step, or an existing website or email could stop working.
-3. Point the domain’s nameservers to Cloudflare and wait until the zone is active.
-4. Add the route from [Add your own domain](deployment.md#add-your-own-domain) to `wrangler.jsonc` and deploy.
-5. Put the address in the README, the examples in [Writing tests](writing-tests.md) and the GitHub repository’s website field.
-
-**Done when** `https://practice.o0lp.com` serves the pages and the API, and anything else on `o0lp.com` still works.
-
-### 3. Cover the site with Softly.Automation
-
-Build smoke and regression suites with [Softly.Automation](https://github.com/o0lp/automation-framework) that cover the whole site. This starts once the site is deployed.
+Build smoke and regression suites with [Softly.Automation](https://github.com/o0lp/automation-framework) that cover the whole site. The site is live, so this can start.
 
 **Done when** every page in `/catalog.json` and every route in `/openapi.json` has a test, and the suite fails if one has none.
 
