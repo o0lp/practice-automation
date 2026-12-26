@@ -10,6 +10,8 @@ npm test            # starts the site if it isn't running
 
 Set `BASE_URL` to run the tests against a deployed copy. Set `CHROMIUM_PATH` to use a browser you already have.
 
+The [smoke and regression suites](automation/README.md) are a separate .NET project.
+
 Planned work is in the [backlog](docs/backlog.md).
 
 ## Add a page
@@ -24,6 +26,7 @@ Planned work is in the [backlog](docs/backlog.md).
    The categories are at the top of `scripts/build.mjs`. The rest of the file goes inside the page’s `<main>`.
 2. If it needs a script, add `site/pages/<slug>.js`. Import helpers from `/assets/site.js`.
 3. Add a test to `tests/pages.spec.ts` that uses the page the way a visitor would.
+4. Cover each of its `scenarios` and controls in [`automation/`](automation/README.md). CI fails and names what is missing if you don’t.
 
 The navigation, home page and `/catalog.json` pick the page up by themselves. So do the tests that check every page for errors, accessibility and phone width.
 
@@ -47,7 +50,7 @@ Add a folder to `examples/` with the same tests and the same `lesson:` names as 
 
 ## Add an API route
 
-Add a `route({ ... })` to a file in `src/routes/`. The same definition validates the request, serves it and documents it in `/openapi.json`. Then test it in `tests/api.spec.ts`.
+Add a `route({ ... })` to a file in `src/routes/`. The same definition validates the request, serves it and documents it in `/openapi.json`. Then test it in `tests/api.spec.ts`, and call it in `automation/Suites/Regression/Api` once for each reply it documents.
 
 A route that reads or changes data belongs in `sandboxed` in `src/definitions.ts`. One that doesn’t belongs in `stateless`.
 

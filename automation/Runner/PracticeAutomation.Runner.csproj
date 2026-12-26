@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Softly.Automation.Execution" Version="$(SoftlyAutomationVersion)" />
+    <!-- Builds the suites first, without loading them into this program. -->
+    <ProjectReference Include="..\Suites\PracticeAutomation.Suites.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

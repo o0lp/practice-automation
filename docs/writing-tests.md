@@ -69,4 +69,4 @@ new WebDriverWait(driver, TimeSpan.FromSeconds(10))
 
 ## Covering the whole site
 
-`/catalog.json` lists every practice page with its address, suggested tests and the test ids in its HTML. Test ids that a script adds later, such as table rows, are not in the list. `/openapi.json` lists every API route. A suite can read both and fail when something has no test.
+`/catalog.json` lists every practice page with its address, suggested tests and the test ids in its HTML. Test ids that a script adds later, such as table rows, are not in the list. `/openapi.json` lists every API route. A suite can read both and fail when something has no test. [`automation/`](../automation/README.md) does this for the whole site.

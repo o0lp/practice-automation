@@ -1,6 +1,6 @@
 # Deployment
 
-The site runs on Cloudflare Workers at https://practice-automation.o0lp.com. The older address, https://practice-automation.practice-automation.workers.dev, keeps working. When something lands on `main`, the CI workflow tests it, deploys it and then runs all tests against the live site. Without the two secrets below, the deploy job skips itself and says so.
+The site runs on Cloudflare Workers at https://practice-automation.o0lp.com. The older address, https://practice-automation.practice-automation.workers.dev, keeps working. When something lands on `main`, the CI workflow tests it, deploys it and then runs all tests, and the [smoke and regression suites](../automation/README.md), against the live site. Without the two secrets below, the deploy job skips itself and says so.
 
 ## Set it up once
 
@@ -16,7 +16,7 @@ To deploy from your own computer instead, run `npx wrangler login` and then `npm
 
 ## Check a deployed copy
 
-To test the live site again without deploying, run the **CI** workflow by hand on any branch. From your own computer:
+To test the live site again without deploying, run the **CI** workflow by hand on any branch. It can also test another address, such as the older one. From your own computer:
 
 ```shell
 BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
