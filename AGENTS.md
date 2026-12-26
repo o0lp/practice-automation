@@ -10,6 +10,7 @@ npm run typecheck
 npm test                              # all tests; starts the site by itself
 npx playwright test -g "part of a test name"
 node scripts/run-example.mjs <name>    # runs one project from examples/; the site must be running
+cd automation && dotnet run --project Runner -- regression   # or smoke; the site must be running
 npm run deploy:check                  # builds the deployable bundle without deploying
 ```
 
@@ -21,6 +22,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 - Define API routes only with `route()` in `src/routes/`. `/openapi.json` is generated from those definitions. Never write it by hand.
 - Every element needs a `data-testid`, also in scripts. A test fails without one.
 - Lessons are in `site/learn/`. Their code comes from `examples/` by its `lesson:name` markers. Never paste code into a lesson. Change an example in every language at once, and run it.
+- `automation/` covers every page, suggested test, control and documented API reply, and CI fails when one has no passing test. When you add or reword one, update its test there. Read [automation/README.md](automation/README.md) first. Never lower or work around that check, and never mark something as covered that a test doesn’t check.
 - Suggested locators from `site/assets/inspect.js` must match exactly one element. `tests/learn.spec.ts` checks them.
 - The branch rules on `main` require the CI job names `Build & test (ubuntu-latest)`, `Build & test (windows-latest)` and `Pack & validate`. Renaming a job blocks every pull request.
 - `dist/` is generated. Edit `site/` instead.

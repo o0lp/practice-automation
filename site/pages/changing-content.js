@@ -21,3 +21,9 @@ on('settle-start', 'click', async ({ target }) => {
   for (const text of ['Load', 'Loading', 'Loading prices', 'Almost there', 'Final price: $42.00']) { say('settling', text); await wait(500); }
   target.disabled = false;
 });
+on('log-start', 'click', async ({ target }) => {
+  target.disabled = true;
+  byId('log').replaceChildren();
+  for (let entry = 1; entry <= 8; entry++) { byId('log').append(h('li', { 'data-testid': 'log-entry' }, `Entry ${entry}`)); await wait(300); }
+  target.disabled = false;
+});

@@ -51,6 +51,7 @@ These repositories pair well with it: [Softly.Automation](https://github.com/o0l
 - [Deployment](docs/deployment.md): publishing to Cloudflare.
 - [Backlog](docs/backlog.md): what we plan to do next.
 - [Contributing](CONTRIBUTING.md): adding a page or an API route.
+- [Smoke and regression suites](automation/README.md): the whole site covered with Softly.Automation, and how that is measured.
 - [Example projects](examples/README.md): the code from the course, ready to run.
 
 On the site, [`/learn`](https://practice-automation.o0lp.com/learn) is the course, [`/guide`](https://practice-automation.o0lp.com/guide) is the short version for visitors and [`/api-docs`](https://practice-automation.o0lp.com/api-docs) lists every route.

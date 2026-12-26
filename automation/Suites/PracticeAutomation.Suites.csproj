@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Deque.AxeCore.Playwright" Version="4.14.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="Microsoft.Playwright" Version="1.66.1" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.4.0" />
+    <PackageReference Include="Softly.Automation.NUnit" Version="$(SoftlyAutomationVersion)" />
+    <PackageReference Include="Softly.Automation.Playwright" Version="$(SoftlyAutomationVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Microsoft.Playwright" />
+    <Using Include="Microsoft.Playwright.Assertions" Static="true" />
+    <Using Include="NUnit.Framework" />
+    <Using Include="PracticeAutomation.Suites.Support" />
+    <Using Include="Softly.Extensions" />
+    <Using Include="System.Net" />
+    <Using Include="System.Text.Json" />
+  </ItemGroup>
+</Project>

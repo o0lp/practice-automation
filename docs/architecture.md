@@ -17,12 +17,15 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | `src/state.ts` | The starting data |
 | `src/routes` | The API routes |
 | `tests` | Playwright tests for the API, the site as a whole and each page |
+| `automation` | Smoke and regression suites in C#, with a check that nothing is left untested |
 
 ## Decisions
 
 **No front-end framework.** Pages are plain HTML and small scripts, so what a visitor sees in the browser’s developer tools is what is in this repository.
 
 **Lessons quote code that runs.** The build copies marked parts of `examples/` into the lessons, and CI runs every project in it. The install and test commands in the pipelines are the same ones that CI runs. CI does not run the generated Azure, GitLab and Jenkins files themselves.
+
+**Two sets of tests.** `tests/` checks what only this repository knows, such as the build, the lessons’ code and the markup. `automation/` uses the site as a visitor’s test suite would, from the outside and on any copy of it. It compares what its passing tests did with `/catalog.json` and `/openapi.json`, so a page or route can’t be added without a test.
 
 **Progress stays in the browser.** Ticked tasks, finished lessons and bug report drafts are in local storage. Nothing is sent to the server.
 

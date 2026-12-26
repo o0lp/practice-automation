@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Suites/PracticeAutomation.Suites.csproj" />
+  <Project Path="Runner/PracticeAutomation.Runner.csproj" />
+</Solution>

@@ -351,6 +351,13 @@ test.describe('waiting', () => {
     await expect(page.getByTestId('countdown-result')).toHaveText('The offer has ended.');
   });
 
+  test('a list grows to eight entries without repeats', async ({ page, visit }) => {
+    await visit('changing-content');
+    await page.getByTestId('log-start').click();
+    await expect(page.getByTestId('log-entry')).toHaveText(Array.from({ length: 8 }, (_, i) => `Entry ${i + 1}`));
+    await expect(page.getByTestId('log-start')).toBeEnabled();
+  });
+
   test('changing elements can still be used', async ({ page, visit }) => {
     await visit('changing-content');
     await page.getByTestId('pick-Bread').click();
