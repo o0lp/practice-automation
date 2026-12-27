@@ -4,10 +4,9 @@ import { allRoutes } from '../src/definitions.ts';
 import { openApi } from '../src/openapi.ts';
 import { PIPELINES } from './pipelines.mjs';
 
-const SITE = 'https://practice-automation.o0lp.com';
 const root = new URL('../', import.meta.url);
 const at = (path) => new URL(path, root);
-const { version } = JSON.parse(await readFile(at('package.json'), 'utf8'));
+const { version, homepage: SITE } = JSON.parse(await readFile(at('package.json'), 'utf8'));
 
 const CATEGORIES = [
   ['elements', 'Elements'], ['forms', 'Forms'], ['sign-in', 'Sign-in'], ['data', 'Tables and data'], ['waiting', 'Waiting'],
@@ -53,31 +52,31 @@ const nav = (current) => [{ id: 'learn', name: 'Learn', pages: lessons }, ...gro
 ${group.pages.map((page) => `<li data-testid="nav-item"><a data-testid="nav-${page.slug}" href="${page.path}"${page.path === current ? ' aria-current="page"' : ''}>${escape(page.title)}</a></li>`).join('\n')}
 </ul></details>`).join('');
 
-// Where people read, visitors.js may count visits ('count') or also show ads ('ads'). Pages that tests work on never get it.
-const visitors = new Map();
-const listed = [];
+const languages = 'C#, Java, Python, TypeScript and JavaScript';
 
-const layout = ({ title, summary, path, main, scripts = [], head = '', audience }) => {
-  if (audience) visitors.set(path, audience);
-  if (path !== '/404') listed.push(path);
-  return document({ title, summary, path, main, scripts, head: `${head}${path === '/404' ? '\n<meta name="robots" content="noindex">' : `
-<link rel="canonical" href="${SITE}${path}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Practice Automation">
-<meta property="og:title" content="${escape(title)}">
-<meta property="og:description" content="${escape(summary)}">
-<meta property="og:url" content="${SITE}${path}">`}${audience ? `\n<script src="/assets/visitors.js" data-ads="${audience === 'ads'}" defer></script>` : ''}` });
-};
+/** What search engines and link previews read. `data` is a schema.org object. */
+function searchTags({ searchTitle, description, path, data }) {
+  const tags = { 'og:site_name': 'Practice Automation', 'og:type': 'website', 'og:title': searchTitle, 'og:description': description, 'og:url': SITE + path, 'og:image': `${SITE}/assets/share.png`, 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': 'Practice Automation: learn and practise test automation' };
+  return `<link rel="canonical" href="${SITE}${path}">
+${Object.entries(tags).map(([name, content]) => `<meta property="${name}" content="${escape(content)}">`).join('\n')}
+<meta name="twitter:card" content="summary_large_image">${data ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}</script>` : ''}`;
+}
 
-const document = ({ title, summary, path, main, scripts, head }) => `<!doctype html>
+const breadcrumbs = (...steps) => ({ '@type': 'BreadcrumbList', itemListElement: steps.map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: SITE + path })) });
+
+// Pages with ads. visitors.js counts visits there too, because one question to visitors in Europe has to cover both.
+const adPages = [];
+
+const layout = ({ title, summary, path, main, ads = false, scripts = [], searchTitle = `${title} | Practice Automation`, description = summary, data }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)}${path === '/' ? '' : ' | Practice Automation'}</title>
-<meta name="description" content="${escape(summary)}">
+<title>${escape(searchTitle)}</title>
+<meta name="description" content="${escape(description)}">
+${path === '/404' ? '<meta name="robots" content="noindex">' : searchTags({ searchTitle, description, path, data })}
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">${head}
+<link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/theme.js"></script>
 </head>
 <body>
@@ -97,6 +96,7 @@ ${main}
 <footer class="bottom" data-testid="site-footer"><span>Your sandbox: <code id="sandbox-id" data-testid="sandbox-id"></code></span><button type="button" class="quiet" id="sandbox-reset" data-testid="sandbox-reset">Reset my data</button><span id="sandbox-status" data-testid="sandbox-status" role="status"></span><nav class="support" data-testid="support-links" aria-label="Support"><span data-testid="support-text">Free and open source. Support it:</span><a data-testid="github-sponsors" href="https://github.com/sponsors/o0lp">GitHub Sponsors</a><a data-testid="buy-me-a-coffee" href="https://buymeacoffee.com/greggismonb">Buy Me a Coffee</a></nav></footer>
 <script type="module" src="/assets/site.js"></script>
 <script type="module" src="/assets/inspect.js"></script>
+<script type="module" src="/assets/${ads ? 'visitors' : 'analytics'}.js"></script>
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 <script type="module" src="/assets/ready.js"></script>
 </body>
@@ -112,6 +112,9 @@ ${items.map((item, index) => `<li data-testid="${id}"><input type="checkbox" dat
 
 const practicePage = (page) => layout({
   ...page,
+  searchTitle: `${page.title}: test automation practice | Practice Automation`,
+  description: `${page.summary} A free page to practise test automation with Selenium, Playwright, Cypress or any other tool.`,
+  data: breadcrumbs(['Practice pages', '/'], [page.title, page.path]),
   scripts: page.script ? [`/practice/${page.slug}.js`] : [],
   main: `${intro(groups.find((group) => group.id === page.category).name, page)}
 ${page.body.trim()}
@@ -174,11 +177,16 @@ ${options.map((option, choice) => `<label class="choice" data-testid="option-lab
 <p class="answer" role="status" data-testid="question-result" data-why="${escape(why)}"></p></fieldset>`).join('\n')}</section>`;
 
 function lessonPage(lesson, index) {
+  // A lesson with its own script has exercises that people automate, so it stays free of ads.
+  const ads = !lesson.script;
+  if (ads) adPages.push(lesson.path);
   const [before, after] = [lessons[index - 1], lessons[index + 1]];
   return layout({
     ...lesson,
-    // A lesson with its own script has exercises that people automate, so it stays free of ads.
-    audience: lesson.script ? undefined : 'ads',
+    ads,
+    searchTitle: `${lesson.title}: test automation course | Practice Automation`,
+    description: `${lesson.summary} A free lesson with code in ${languages}.`,
+    data: breadcrumbs(['Learn', '/learn'], [lesson.title, lesson.path]),
     scripts: ['/assets/learn.js', ...(lesson.script ? [`/learn/${lesson.slug}.js`] : [])],
     main: `${intro(`Lesson ${index + 1} of ${lessons.length}`, lesson)}
 <div class="prose lesson" data-testid="lesson" data-lesson="${lesson.slug}">
@@ -215,9 +223,15 @@ for (const [index, lesson] of lessons.entries()) {
 }
 
 const fill = (text) => text.replaceAll('{{lessons}}', lessonList).replaceAll('{{languages}}', variantOptions(Object.keys(examples))).replaceAll('{{lessonCount}}', String(lessons.length)).replaceAll('{{pages}}', homeList).replaceAll('{{pageCount}}', String(pages.length)).replaceAll('{{routeCount}}', String(allRoutes.length));
-for (const [file, path, audience] of [['home.html', '/', 'count'], ['learn.html', '/learn', 'ads'], ['guide.html', '/guide', 'ads'], ['api-docs.html', '/api-docs'], ['404.html', '/404']]) {
+const DATA = {
+  '/': { '@type': 'WebSite', name: 'Practice Automation', url: `${SITE}/` },
+  '/learn': { '@type': 'Course', name: 'Learn test automation', description: `From an empty folder to full regression in a pipeline, in ${lessons.length} lessons with code in ${languages}.`, url: `${SITE}/learn`, isAccessibleForFree: true, inLanguage: 'en', provider: { '@type': 'Organization', name: 'Practice Automation', url: `${SITE}/` } },
+};
+for (const [file, path] of [['home.html', '/'], ['learn.html', '/learn'], ['guide.html', '/guide'], ['api-docs.html', '/api-docs'], ['404.html', '/404']]) {
   const { meta, body } = parse(file, await readFile(at(`site/${file}`), 'utf8'));
-  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, path, audience, main: withTestIds(fill(body)) }));
+  const ads = path === '/learn' || path === '/guide';
+  if (ads) adPages.push(path);
+  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, summary: fill(meta.summary), path, ads, main: withTestIds(fill(body)), data: DATA[path] }));
 }
 
 await mkdir(at('dist/vendor'), { recursive: true });
@@ -229,21 +243,19 @@ await writeFile(at('dist/catalog.json'), JSON.stringify({
   pages: pages.map(({ slug, title, category, summary, path, scenarios, testIds }) => ({ slug, title, category, summary, path, scenarios, testIds })),
   lessons: lessons.map(({ slug, title, summary, path }) => ({ slug, title, summary, path })),
 }, null, 2));
-const GOOGLE = 'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
-const POLICIES = {
-  count: `default-src 'self'; script-src 'self' https://o0lp.com ${GOOGLE}; style-src 'self' 'unsafe-inline' https://o0lp.com; img-src 'self' data: ${GOOGLE}; connect-src 'self' ${GOOGLE}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`,
-  // AdSense loads from addresses that Google doesn't publish, so a page with ads can't list them.
-  ads: "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
-};
-// Cloudflare applies rules in alphabetical order, and a rule can only replace what an earlier one set.
-// “/” comes before “/*”, so the home page needs its full address. `wrangler dev` answers as that address too.
-await writeFile(at('dist/_headers'), `${(await readFile(at('site/_headers'), 'utf8')).trimEnd()}\n${[...visitors].map(([path, audience]) => `
-${path === '/' ? `${SITE}/` : path}
+// AdSense loads from addresses that Google doesn't publish, so a page with ads can't list them.
+await writeFile(at('dist/_headers'), `${(await readFile(at('site/_headers'), 'utf8')).trimEnd()}\n${adPages.map((path) => `
+${path}
   ! Content-Security-Policy
   ! Referrer-Policy
-  Content-Security-Policy: ${POLICIES[audience]}
+  Content-Security-Policy: object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
   Referrer-Policy: strict-origin-when-cross-origin
 `).join('')}`);
-await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.sort().map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}\n</urlset>\n`);
+const indexed = ['/', '/learn', '/guide', '/api-docs', ...lessons.map(({ path }) => path), ...pages.map(({ path }) => path)];
+await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${indexed.map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}
+</urlset>
+`);
 await writeFile(at('dist/robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${pages.length} practice pages, ${lessons.length} lessons and ${allRoutes.length} API routes.`);

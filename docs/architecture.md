@@ -10,7 +10,8 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | `site/frames` | Pages shown inside iframes and pop-up windows |
 | `site/assets` | The shared stylesheet, helpers and icon |
 | `site/assets/inspect.js` | The element inspector |
-| `site/assets/visitors.js` | Analytics and ads for people, on the pages they read |
+| `site/assets/visitors.js` | Ads and analytics for people, on the pages they read |
+| `site/assets/analytics.js` | Analytics on all other pages |
 | `scripts/pipelines.mjs` | Writes the pipeline files that the course shows |
 | `scripts/build.mjs` | Turns `site/` into `dist/`, and writes `/openapi.json` and `/catalog.json` |
 | `src/index.ts` | The entry point, and the `Sandbox` class that stores data |
@@ -22,13 +23,17 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 
 ## Decisions
 
+**One address for search engines.** `homepage` in `package.json` is the site’s public address. The build uses it for each page’s canonical link and link preview, and for `/sitemap.xml` and `/robots.txt`, so a copy at another address doesn’t compete with the real site in search results. `site/assets/share.png` is the picture in link previews.
+
+**Analytics for people only.** `site/assets/analytics.js` loads Google Analytics on the public address, but not in a browser that a test drives (`navigator.webdriver`). Visitors’ tests then see no requests to other sites, and robots don’t distort the numbers. No advertising features are on, and it sets no cookies where they need consent. `site/guide.html` tells visitors about it.
+
 **No front-end framework.** Pages are plain HTML and small scripts, so what a visitor sees in the browser’s developer tools is what is in this repository.
 
 **Lessons quote code that runs.** The build copies marked parts of `examples/` into the lessons, and CI runs every project in it. The install and test commands in the pipelines are the same ones that CI runs. CI does not run the generated Azure, GitLab and Jenkins files themselves.
 
 **Two sets of tests.** `tests/` checks what only this repository knows, such as the build, the lessons’ code and the markup. `automation/` uses the site as a visitor’s test suite would, from the outside and on any copy of it. It compares what its passing tests did with `/catalog.json` and `/openapi.json`, so a page or route can’t be added without a test.
 
-**Ads and analytics stay away from tests.** The course page, the guide and the lessons without exercises can show ads and count visits. The home page only counts visits. Practice pages, the API page and lessons with exercises load neither. On the pages that do, `visitors.js` does nothing in an automated browser, on a copy of the site, or on the older address, so a test never meets an extra element or request. Bot traffic on ads also breaks Google’s rules. The build picks the pages and gives each a content security policy that allows what it loads. The [shared script](https://github.com/o0lp/o0lp-site/blob/main/docs/google.md) of all o0lp.com sites asks visitors in Europe first and holds the Google ids.
+**Ads only where people read.** The course page, the guide and the lessons without exercises can show ads. The home page, practice pages, the API page and lessons with exercises never do, because bot traffic on ads breaks Google’s rules. `site/assets/visitors.js` replaces `analytics.js` on pages with ads. It loads the [shared script](https://github.com/o0lp/o0lp-site/blob/main/docs/google.md) of all o0lp.com sites, which counts visits, loads ads and asks visitors in Europe first. Like `analytics.js`, it does nothing in an automated browser or at another address. The build gives these pages a wider content security policy.
 
 **Progress stays in the browser.** Ticked tasks, finished lessons and bug report drafts are in local storage. Nothing is sent to the server.
 

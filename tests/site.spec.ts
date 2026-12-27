@@ -1,5 +1,6 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const lessons = readdirSync(new URL('../site/learn', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
@@ -125,49 +126,113 @@ test('pages ask the network not to add anything to them', async ({ request }) =>
   }
 });
 
-test('only pages that people read can count visits or show ads', async ({ request }) => {
-  const ads = async (path: string) => {
-    const response = await request.get(path);
-    const policy = response.headers()['content-security-policy'];
-    // Two policies would both apply, and the strict one would block the ads.
-    expect(policy.match(/object-src/g), path).toHaveLength(1);
-    const tag = (await response.text()).match(/visitors\.js" data-ads="(\w+)"/)?.[1] ?? 'none';
-    expect(policy.includes("default-src 'self'"), path).toBe(tag !== 'true');
-    // The older address keeps the strict policy on the home page, and visitors.js does nothing there.
-    if (!response.url().includes('.workers.dev/')) expect(policy.includes('google'), path).toBe(tag === 'false');
-    return tag;
-  };
-  expect(await ads('/')).toBe('false');
-  for (const path of ['/guide', '/learn', '/learn/test-data']) expect(await ads(path), path).toBe('true');
-  for (const path of ['/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe('none');
-});
+test('search engines get a sitemap, and a title, description and address for each page in it', async ({ request }) => {
+  const { homepage } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${homepage}/sitemap.xml`);
+  const addresses = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address);
+  expect(addresses.map((address) => address.replace(homepage, '')).sort()).toEqual(['/', '/learn', '/guide', '/api-docs', ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)].sort());
 
-test('automated browsers get no analytics, no ads and nothing extra on the page', async ({ page }) => {
-  await page.route(/^https:\/\/practice-automation\.o0lp\.com\//, async (route) => {
-    const { pathname } = new URL(route.request().url());
-    await route.fulfill({ response: await page.request.get(pathname) });
-  });
-  const outside: string[] = [];
-  await page.route(/^https:\/\/(?!practice-automation\.)/, (route) => { outside.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: '' }); });
-  await page.goto('https://practice-automation.o0lp.com/guide');
-  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
-  await expect(page.getByTestId('privacy-choices')).toHaveCount(0);
-  expect(outside).toEqual([]);
-
-  // The same page for a person.
-  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
-  await page.reload();
-  await expect(page.getByTestId('privacy-choices')).toBeVisible();
-  await expect(page.locator('script[src="https://o0lp.com/shared/site.js"]')).toHaveAttribute('data-ads', 'true');
-  expect(outside).toEqual(['https://o0lp.com/shared/site.js']);
-});
-
-test('search engines get one address for each page', async ({ page, request }) => {
-  const sitemap = await (await request.get('/sitemap.xml')).text();
-  for (const path of ['/', '/guide', '/practice/buttons', '/learn/test-data']) {
-    expect(sitemap).toContain(`<loc>https://practice-automation.o0lp.com${path}</loc>`);
-    await page.goto(path);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://practice-automation.o0lp.com${path}`);
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  for (const address of addresses) {
+    const html = await (await request.get(address.replace(homepage, ''))).text();
+    const read = (pattern: RegExp) => html.match(pattern)?.[1] ?? '';
+    expect(read(/<link rel="canonical" href="(.*?)">/), address).toBe(address);
+    expect(read(/<meta property="og:url" content="(.*?)">/), address).toBe(address);
+    expect(html, address).not.toContain('content="noindex"');
+    const [title, description] = [read(/<title>(.*?)<\/title>/), read(/<meta name="description" content="(.*?)">/)];
+    expect(title.length, address).toBeGreaterThan(20);
+    expect(title, address).toContain('Practice Automation');
+    expect(description.length, address).toBeGreaterThan(80);
+    expect(title + description, address).not.toContain('{{');
+    titles.add(title);
+    descriptions.add(description);
+    const data = read(/<script type="application\/ld\+json">(.*?)<\/script>/);
+    if (data) expect(JSON.parse(data)['@context'], address).toBe('https://schema.org');
   }
-  expect(await (await request.get('/no-such-page')).text()).toContain('noindex');
+  // People's tests check titles, so each still starts with the name of its page.
+  const { pages, lessons: course } = await (await request.get('/catalog.json')).json();
+  for (const { title } of [...pages, ...course, { title: 'Learn' }, { title: 'Guide' }, { title: 'API' }]) expect([...titles].some((full) => full.startsWith(title)), title).toBe(true);
+  expect(titles.size).toBe(addresses.length);
+  expect(descriptions.size).toBe(addresses.length);
+});
+
+test('link previews have a picture, and parts of pages stay out of search results', async ({ request }) => {
+  const image = await request.get('/assets/share.png');
+  expect(image.headers()['content-type']).toBe('image/png');
+  expect((await request.get('/frames/child')).headers()['x-robots-tag']).toBe('noindex');
+  expect(await (await request.get('/practice/nope')).text()).toContain('<meta name="robots" content="noindex">');
+});
+
+test.describe('analytics', () => {
+  const site = 'https://practice-automation.o0lp.com';
+
+  /** Opens the public address, served from the copy under test, and returns the Google requests it makes. */
+  async function open(page: Page, baseURL: string, path: string) {
+    const requests: string[] = [];
+    await page.route(`${site}/**`, async (route) => route.fulfill({ response: await route.fetch({ url: route.request().url().replace(site, baseURL) }) }));
+    await page.route('https://www.googletagmanager.com/**', (route) => { requests.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: 'window.tagLoaded = true;' }); });
+    await page.goto(site + path);
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    return requests;
+  }
+
+  test('counts people, without cookies where they need consent', async ({ page, baseURL }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const requests = await open(page, baseURL!, '/?sandbox=mine&utm_source=news');
+    // The script only runs if the content security policy lets it.
+    await page.waitForFunction(() => (window as any).tagLoaded);
+    expect(requests).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-E60BNN29BN']);
+    const calls = await page.evaluate(() => (window as any).dataLayer.map((call: IArguments) => [...call]));
+    expect(calls[0]).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' })]);
+    expect(calls[1]).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'denied', region: expect.arrayContaining(['DE', 'GB', 'CH']) })]);
+    expect(calls.at(-1)).toEqual(['config', 'G-E60BNN29BN', expect.objectContaining({ page_location: `${site}/?utm_source=news` })]);
+  });
+
+  test('stays out of automated browsers', async ({ page, baseURL }) => {
+    expect(await open(page, baseURL!, '/')).toEqual([]);
+    expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
+  });
+
+  test('a visitor who said no on a page with ads is not counted anywhere', async ({ page, baseURL, context }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await context.addCookies([{ name: 'o0lp_privacy', value: 'denied', domain: '.o0lp.com', path: '/' }]);
+    expect(await open(page, baseURL!, '/')).toEqual([]);
+  });
+
+  test('ads are only on pages that people read', async ({ request }) => {
+    const ads = async (path: string) => {
+      const response = await request.get(path);
+      const policy = response.headers()['content-security-policy'];
+      const [visitors, analytics] = await response.text().then((html) => [html.includes('/assets/visitors.js'), html.includes('/assets/analytics.js')]);
+      expect(visitors, path).toBe(!analytics);
+      // Two policies would both apply, and the strict one would block the ads.
+      expect(policy.match(/object-src/g), path).toHaveLength(1);
+      expect(policy.includes("default-src 'self'"), path).toBe(!visitors);
+      return visitors;
+    };
+    for (const path of ['/guide', '/learn', '/learn/test-data']) expect(await ads(path), path).toBe(true);
+    for (const path of ['/', '/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe(false);
+  });
+
+  test('pages with ads load the shared script for people, and nothing in automated browsers', async ({ page, baseURL }) => {
+    const shared: string[] = [];
+    await page.route('https://o0lp.com/**', (route) => { shared.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: '' }); });
+    expect(await open(page, baseURL!, '/guide')).toEqual([]);
+    await expect(page.getByTestId('privacy-choices')).toHaveCount(0);
+    expect(shared).toEqual([]);
+
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await page.reload();
+    await expect(page.getByTestId('privacy-choices')).toBeVisible();
+    await expect.poll(() => shared).toEqual(['https://o0lp.com/shared/site.js']);
+  });
+
+  test('stays off on a copy at another address', async ({ page, baseURL }) => {
+    test.skip(baseURL === site, 'This is the public address.');
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
+  });
 });

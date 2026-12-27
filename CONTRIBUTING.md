@@ -28,7 +28,9 @@ Planned work is in the [backlog](docs/backlog.md).
 3. Add a test to `tests/pages.spec.ts` that uses the page the way a visitor would.
 4. Cover each of its `scenarios` and controls in [`automation/`](automation/README.md). CI fails and names what is missing if you don’t.
 
-The navigation, home page and `/catalog.json` pick the page up by themselves. So do the tests that check every page for errors, accessibility and phone width.
+The navigation, home page, sitemap and `/catalog.json` pick the page up by themselves. So do the tests that check every page for errors, accessibility and phone width.
+
+The build writes the title and description that search engines show from `title` and `summary`, so make both say what the page is. Add `"searchTitle"` or `"description"` to the comment only when those don’t read well in search results. People’s tests check browser titles, so a title starts with the page’s own `title` and contains “Practice Automation”.
 
 ## Add a lesson
 

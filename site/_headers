@@ -1,5 +1,9 @@
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' ws: wss: https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'self'
   Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+# Parts of other pages, which make no sense in search results.
+/frames/*
+  X-Robots-Tag: noindex
