@@ -1,11 +1,12 @@
 // Counts visits with Google Analytics, on the public site only. Copies at another address never report here.
+// Pages with ads use visitors.js instead. A visitor who said no there, or on another o0lp.com site, isn't counted here either.
 // Automated browsers are left out, so nothing extra runs in a visitor's tests and the numbers are about people.
 const HOST = 'practice-automation.o0lp.com';
 const ID = 'G-E60BNN29BN';
 // The EEA, the United Kingdom and Switzerland, where analytics cookies need consent. We don't ask, so we don't set them there.
 const NO_COOKIES = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
 
-if (location.hostname === HOST && !navigator.webdriver && !navigator.globalPrivacyControl) {
+if (location.hostname === HOST && !navigator.webdriver && !navigator.globalPrivacyControl && !/(?:^|; )o0lp_privacy=denied/.test(document.cookie)) {
   window.dataLayer = window.dataLayer ?? [];
   // Google's script reads the arguments object itself, so this can't be an arrow function with rest parameters.
   window.gtag = function gtag() { window.dataLayer.push(arguments); };
