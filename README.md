@@ -49,7 +49,7 @@ These repositories pair well with it: [Softly.Automation](https://github.com/o0l
 - [Writing tests against the site](docs/writing-tests.md): sandboxes, users, locators and waiting.
 - [How it is built](docs/architecture.md): the parts and why they are the way they are.
 - [Deployment](docs/deployment.md): publishing to Cloudflare.
-- [Backlog](docs/backlog.md): what we plan to do next.
+- [Backlog](docs/BACKLOG.md): what we plan to do next.
 - [Contributing](CONTRIBUTING.md): adding a page or an API route.
 - [Smoke and regression suites](automation/README.md): the whole site covered with Softly.Automation, and how that is measured.
 - [Example projects](examples/README.md): the code from the course, ready to run.
