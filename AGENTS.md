@@ -34,6 +34,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 - `site/assets/analytics.js` and `visitors.js` must never run in an automated browser or on another address. Visitors’ tests would see its requests.
 - Build elements with `h()` from `/assets/site.js`. Never put user input into `innerHTML`.
 - Bugs in `bug-hunt`, `accessibility`, `links` and `page-errors` are there on purpose, and tests check for them. Don’t fix them.
+- All o0lp.com sites share the daily limits of one free Cloudflare account. Keep pages static, keep work out of the sandbox where it needs no data, and don’t make a page ask the API again and again.
 - Passwords and keys in the source are published on purpose and protect nothing. Never add a real one.
 - Never store or show anything a visitor uploads, and never accept real card numbers.
 

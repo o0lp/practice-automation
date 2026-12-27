@@ -32,4 +32,9 @@ To use another domain, it must be an active zone in the same Cloudflare account.
 
 ## Cost
 
-The site is built to stay within the [free plan](https://developers.cloudflare.com/workers/platform/pricing/). Pages are free and unlimited. As of December 2026, the API can take 100,000 requests a day. Past that, API requests fail until the next day.
+The site is built to stay within the [free plan](https://developers.cloudflare.com/workers/platform/pricing/), which never sends a bill. Pages are free and unlimited. The API can take 100,000 requests a day (checked on 27 December 2026). All sites in the same Cloudflare account share that number, and past it their APIs fail until midnight UTC. Pages keep working.
+
+- One run of `npm test` asks the API about 300 times, so a day has room for about 300 such runs.
+- `PER_VISITOR` in `wrangler.jsonc` gives one address 1,500 API requests a minute, counted in each Cloudflare location. After that the API answers 429 and leaves the sandboxes alone. This protects the limits for sandboxes and saved changes. A refused request still counts toward the 100,000.
+- The older `workers.dev` address has the same limit, but rules in the Cloudflare dashboard don’t cover it.
+- Before anyone turns on the paid plan, set a spending limit for Workers and one for Durable Objects under **Billing > Spend Management**.

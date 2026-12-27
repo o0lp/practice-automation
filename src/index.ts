@@ -90,6 +90,11 @@ export default {
     if (Number(request.headers.get('content-length') ?? 0) > MAX_REQUEST_BYTES) {
       return withCommonHeaders(new Problem(413, 'Content too large', 'The request is too large.').toResponse(pathname));
     }
+    // Comes before the sandbox, whose requests and saved changes are what a flood would use up. A counter that is out of order turns nobody away.
+    const { success } = await env.PER_VISITOR.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' }).catch(() => ({ success: true }));
+    if (!success) {
+      return withCommonHeaders(new Problem(429, 'Too many requests', 'This free site takes 1,500 API requests a minute from one address. For load tests, run your own copy: https://github.com/o0lp/practice-automation#run-it-yourself', undefined, { 'retry-after': '60' }).toResponse(pathname));
+    }
     return withCommonHeaders(await worker.fetch(request, env, ctx));
   },
 } satisfies ExportedHandler<Env['Bindings']>;

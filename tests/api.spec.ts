@@ -195,3 +195,19 @@ test('the two-factor user needs a valid code', async ({ api }) => {
   expect(await finish(right === '000000' ? '000001' : '000000')).toBe(401);
   expect(await finish(right)).toBe(200);
 });
+
+test('one address can’t flood the API', async ({ baseURL }) => {
+  // The live site must not be flooded, and Cloudflare sets the address of a visitor itself.
+  test.skip(!/\/\/(localhost|127\.0\.0\.1)\b/.test(baseURL!), 'Only on this computer');
+  const ask = (address: string) => fetch(`${baseURL}/api/health`, { headers: { 'cf-connecting-ip': address } });
+  const run = `flood-${Date.now()}`;
+  let refused: Response | undefined;
+  // A minute can end halfway, so there is room for two of them.
+  for (let sent = 0; sent < 3100 && !refused; sent += 50) {
+    refused = (await Promise.all(Array.from({ length: 50 }, () => ask(run)))).find(({ status }) => status === 429);
+  }
+  expect(refused?.headers.get('retry-after')).toBe('60');
+  expect(refused?.headers.get('access-control-allow-origin')).toBe('*');
+  expect(await refused!.json()).toMatchObject({ status: 429, title: 'Too many requests' });
+  expect((await ask(`${run}-other`)).status).toBe(200);
+});
