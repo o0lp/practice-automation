@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "A web and API site for practising test automation.",
+  "homepage": "https://practice-automation.o0lp.com",
   "license": "MIT",
   "type": "module",
   "engines": {

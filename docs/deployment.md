@@ -4,7 +4,7 @@ The site runs on Cloudflare Workers at https://practice-automation.o0lp.com. The
 
 ## Set it up once
 
-This is done for the live site. You need it only for a copy of your own, which also needs its own address in `LIVE_URL` in `.github/workflows/ci.yml`, and its own domain or none in `routes` in `wrangler.jsonc`.
+This is done for the live site. You need it only for a copy of your own, which also needs its own address in `LIVE_URL` in `.github/workflows/ci.yml` and in `homepage` in `package.json`, and its own domain or none in `routes` in `wrangler.jsonc`.
 
 1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up). Open [**Workers & Pages**](https://dash.cloudflare.com/?to=/:account/workers-and-pages) once, which gives the account its `workers.dev` address.
 2. In the dashboard, open [**Account API tokens**](https://dash.cloudflare.com/?to=/:account/api-tokens) and select **Create Token**. Under **Permission policies**, open the **Custom** dropdown, select **Edit Cloudflare Workers** and limit the token to your account. Cloudflare’s [own steps](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) have the details.
@@ -28,7 +28,7 @@ BASE_URL=https://practice-automation.<your-subdomain>.workers.dev npm test
 
 On a domain of its own, Cloudflare adds its Web Analytics script to every page by default. The content security policy blocks that script, which puts an error in the console of each page. `no-transform` in `site/_headers` tells Cloudflare to leave the pages as they are.
 
-To use another domain, it must be an active zone in the same Cloudflare account. If the name already has a CNAME record, delete that first. Then change `routes` and `LIVE_URL`, and deploy. See [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
+To use another domain, it must be an active zone in the same Cloudflare account. If the name already has a CNAME record, delete that first. Then change `routes`, `LIVE_URL` and `homepage` in `package.json`, and deploy. See [Custom Domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/).
 
 ## Cost
 

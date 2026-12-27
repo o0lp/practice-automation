@@ -1,5 +1,6 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const lessons = readdirSync(new URL('../site/learn', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
@@ -123,4 +124,81 @@ test('pages ask the network not to add anything to them', async ({ request }) =>
     expect(response.headers()['cache-control'], path).toBe('public, max-age=0, must-revalidate, no-transform');
     expect(await response.text(), path).not.toContain('cloudflareinsights');
   }
+});
+
+test('search engines get a sitemap, and a title, description and address for each page in it', async ({ request }) => {
+  const { homepage } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${homepage}/sitemap.xml`);
+  const addresses = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address);
+  expect(addresses.map((address) => address.replace(homepage, '')).sort()).toEqual(['/', '/learn', '/guide', '/api-docs', ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)].sort());
+
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  for (const address of addresses) {
+    const html = await (await request.get(address.replace(homepage, ''))).text();
+    const read = (pattern: RegExp) => html.match(pattern)?.[1] ?? '';
+    expect(read(/<link rel="canonical" href="(.*?)">/), address).toBe(address);
+    expect(read(/<meta property="og:url" content="(.*?)">/), address).toBe(address);
+    expect(html, address).not.toContain('content="noindex"');
+    const [title, description] = [read(/<title>(.*?)<\/title>/), read(/<meta name="description" content="(.*?)">/)];
+    expect(title.length, address).toBeGreaterThan(20);
+    expect(title, address).toContain('Practice Automation');
+    expect(description.length, address).toBeGreaterThan(80);
+    expect(title + description, address).not.toContain('{{');
+    titles.add(title);
+    descriptions.add(description);
+    const data = read(/<script type="application\/ld\+json">(.*?)<\/script>/);
+    if (data) expect(JSON.parse(data)['@context'], address).toBe('https://schema.org');
+  }
+  // People's tests check titles, so each still starts with the name of its page.
+  const { pages, lessons: course } = await (await request.get('/catalog.json')).json();
+  for (const { title } of [...pages, ...course, { title: 'Learn' }, { title: 'Guide' }, { title: 'API' }]) expect([...titles].some((full) => full.startsWith(title)), title).toBe(true);
+  expect(titles.size).toBe(addresses.length);
+  expect(descriptions.size).toBe(addresses.length);
+});
+
+test('link previews have a picture, and parts of pages stay out of search results', async ({ request }) => {
+  const image = await request.get('/assets/share.png');
+  expect(image.headers()['content-type']).toBe('image/png');
+  expect((await request.get('/frames/child')).headers()['x-robots-tag']).toBe('noindex');
+  expect(await (await request.get('/practice/nope')).text()).toContain('<meta name="robots" content="noindex">');
+});
+
+test.describe('analytics', () => {
+  const site = 'https://practice-automation.o0lp.com';
+
+  /** Opens the public address, served from the copy under test, and returns the Google requests it makes. */
+  async function open(page: Page, baseURL: string, path: string) {
+    const requests: string[] = [];
+    await page.route(`${site}/**`, async (route) => route.fulfill({ response: await route.fetch({ url: route.request().url().replace(site, baseURL) }) }));
+    await page.route('https://www.googletagmanager.com/**', (route) => { requests.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: 'window.tagLoaded = true;' }); });
+    await page.goto(site + path);
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    return requests;
+  }
+
+  test('counts people, without cookies where they need consent', async ({ page, baseURL }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const requests = await open(page, baseURL!, '/guide?sandbox=mine&utm_source=news');
+    // The script only runs if the content security policy lets it.
+    await page.waitForFunction(() => (window as any).tagLoaded);
+    expect(requests).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-E60BNN29BN']);
+    const calls = await page.evaluate(() => (window as any).dataLayer.map((call: IArguments) => [...call]));
+    expect(calls[0]).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' })]);
+    expect(calls[1]).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'denied', region: expect.arrayContaining(['DE', 'GB', 'CH']) })]);
+    expect(calls.at(-1)).toEqual(['config', 'G-E60BNN29BN', expect.objectContaining({ page_location: `${site}/guide?utm_source=news` })]);
+  });
+
+  test('stays out of automated browsers', async ({ page, baseURL }) => {
+    expect(await open(page, baseURL!, '/guide')).toEqual([]);
+    expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
+  });
+
+  test('stays off on a copy at another address', async ({ page, baseURL }) => {
+    test.skip(baseURL === site, 'This is the public address.');
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await page.goto('/guide');
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
+  });
 });
