@@ -34,6 +34,14 @@ public sealed class PagesOpen : BrowserTest
     }
 
     [Test]
+    public async Task Reference_pages_open()
+    {
+        var pages = await Site.ReferenceAsync();
+        pages.IsNotEmpty("reference pages");
+        await CheckAsync(pages);
+    }
+
+    [Test]
     public async Task Home_course_guide_and_api_pages_open()
     {
         await CheckAsync(

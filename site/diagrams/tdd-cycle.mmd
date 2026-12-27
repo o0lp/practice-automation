@@ -1,0 +1,10 @@
+%% alt: A cycle of three steps. Write a test that fails, write just enough code to make it pass, then improve the code while the test keeps passing, and start again.
+%% caption: Test-driven development: red, green, refactor.
+flowchart TD
+  R["Red:<br/>write a test that fails"] --> G["Green:<br/>write just enough code"]
+  G --> F["Refactor:<br/>tidy up, tests still pass"]
+  F --> R
+  classDef top fill:#fbe9e6,stroke:#a92a1d
+  classDef base fill:#dff1ec,stroke:#0c6b58
+  class R top
+  class G base

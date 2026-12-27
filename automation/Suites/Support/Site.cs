@@ -29,8 +29,10 @@ public static class Site
             [.. page.GetProperty("testIds").EnumerateArray().Select(id => id.GetString()!)]))];
 
     /// <summary>The lessons of the course.</summary>
-    public static async Task<IReadOnlyList<SitePage>> LessonsAsync() =>
-        [.. (await CatalogAsync()).GetProperty("lessons").EnumerateArray().Select(page => new SitePage(Text(page, "path"), Text(page, "title"), Text(page, "slug"), "learn", []))];
+    public static Task<IReadOnlyList<SitePage>> LessonsAsync() => ListAsync("lessons", "learn");
+
+    /// <summary>The pages that explain testing, such as the glossary.</summary>
+    public static Task<IReadOnlyList<SitePage>> ReferenceAsync() => ListAsync("reference", "reference");
 
     /// <summary>The current one-time code for the <c>twofactor</c> user, by RFC 6238.</summary>
     public static string OneTimeCode()
@@ -48,6 +50,9 @@ public static class Site
         var number = ((hash[start] & 0x7f) << 24 | hash[start + 1] << 16 | hash[start + 2] << 8 | hash[start + 3]) % 1_000_000;
         return number.ToString("D6");
     }
+
+    private static async Task<IReadOnlyList<SitePage>> ListAsync(string list, string category) =>
+        [.. (await CatalogAsync()).GetProperty(list).EnumerateArray().Select(page => new SitePage(Text(page, "path"), Text(page, "title"), Text(page, "slug"), category, []))];
 
     private static string Text(JsonElement element, string name) => element.GetProperty(name).GetString()!;
 

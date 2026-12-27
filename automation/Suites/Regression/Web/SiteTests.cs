@@ -29,12 +29,14 @@ public sealed class SiteTests : BrowserTest
     [TestCase("quality")]
     [TestCase("apps")]
     [TestCase("learn")]
+    [TestCase("reference")]
     [TestCase("site")]
     public async Task Pages_keep_their_test_ids_controls_and_links(string group)
     {
         IEnumerable<SitePage> pages = group switch
         {
             "learn" => await Site.LessonsAsync(),
+            "reference" => await Site.ReferenceAsync(),
             "site" => new[] { "/", "/learn", "/guide", "/api-docs" }.Select(path => new SitePage(path, "", path, "site", [])),
             _ => (await Site.PagesAsync()).Where(page => page.Category == group),
         };

@@ -1,0 +1,72 @@
+<!--{"title": "Shift-left testing", "order": 3, "searchTitle": "Shift-left testing: what it is and how to start | Practice Automation", "summary": "What it means to test earlier, what to do at each step from idea to release, and a plan to start with your own team.",
+"sources": [["Larry Smith: Shift-Left Testing, Dr. Dobb’s Journal, September 2001", "https://jacobfilipp.com/DrDobbs/articles/DDJ/2001/0109/0109e/0109e.htm"], ["Donald Firesmith, SEI: Four Types of Shift Left Testing", "https://sei.cmu.edu/blog/four-types-of-shift-left-testing/"], ["Menzies and others: Are Delayed Issues Harder to Resolve?", "https://arxiv.org/abs/1609.04886"], ["ISTQB Foundation Level syllabus 4.0.1", "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"]]}-->
+<p>Draw a project as a line from idea to release, and testing usually sits at the right-hand end. Shift-left testing moves it towards the start. Larry Smith used the name in 2001, in an article about bringing testers and developers closer together.</p>
+<p>It doesn’t mean that testers do more, or that developers do all of it. It means that each question about quality is asked as soon as somebody can answer it.</p>
+<h2>Before and after</h2>
+{{diagram:testing-at-the-end}}
+{{diagram:testing-shifted-left}}
+<h2>Why earlier is better</h2>
+<ul>
+<li><strong>The cause is fresh.</strong> A developer who hears about a mistake ten minutes later still has the code in mind. Three weeks later they start again.</li>
+<li><strong>Less is built on top.</strong> A wrong idea found in a conversation costs a sentence. Found after the release, it can cost a redesign.</li>
+<li><strong>The end is calmer.</strong> The last days before a release are for exploring, not for finding out that nobody can sign in.</li>
+</ul>
+<p>You may read that a bug costs 100 times more to fix in production. Be careful with that number. Its original source is hard to find, and <a href="https://arxiv.org/abs/1609.04886">a study of 171 software projects</a> found no steady rise in the effort to fix an issue the later it was resolved. The reasons above are good enough without it.</p>
+<h2>What to do at each step</h2>
+<div class="scroll"><table><thead><tr><th>Step</th><th>What to do</th><th>What it catches</th></tr></thead><tbody>
+<tr><td>Idea</td><td>Talk through examples before anyone writes code. Ask what should happen when it goes wrong.</td><td>Misunderstandings and missing rules</td></tr>
+<tr><td>Design</td><td>List the risks. Agree on the API, the test ids and how to set up test data.</td><td>Things that would be hard to test, slow or unsafe</td></tr>
+<tr><td>Code</td><td>Run <a href="/glossary#static-analysis">static analysis</a> and <a href="/glossary#unit-test">unit tests</a> while you type.</td><td>Wrong logic, and mistakes a tool can see</td></tr>
+<tr><td>Review</td><td>Read the tests in each pull request, not only the code.</td><td>Cases that nobody thought of</td></tr>
+<tr><td>Merge</td><td>Run API tests, <a href="/glossary#smoke-test">smoke tests</a> and an accessibility scan by themselves.</td><td>Parts that don’t fit together</td></tr>
+<tr><td>Nightly</td><td>Run the full <a href="/glossary#regression-test">regression</a> suite and a short load test.</td><td>Side effects, and pages that get slower</td></tr>
+<tr><td>Before release</td><td><a href="/glossary#exploratory-testing">Explore</a> what is new.</td><td>What no one thought to automate</td></tr>
+</tbody></table></div>
+<h2>Start with the conversation</h2>
+<p>The earliest test needs no tool. Before work on a feature starts, a product owner, a developer and a tester spend twenty minutes on it. Many teams call this the “three amigos”. Bring these questions:</p>
+<ul>
+<li>What does a user do first, and what do they see when it worked?</li>
+<li>What is the smallest and the largest value we accept? What happens just outside?</li>
+<li>What if they do it twice, go back, or lose the connection?</li>
+<li>Who must not be able to do this?</li>
+<li>How will we know in production that it works?</li>
+</ul>
+<p>Write the answers as examples: “A cart with $100.00 ships for free. A cart with $99.99 pays $7.50.” They become the tests.</p>
+<h2>Write the test first</h2>
+<p><a href="/glossary#tdd">Test-driven development</a> is shift-left on the smallest scale. The test exists minutes before the code.</p>
+{{diagram:tdd-cycle}}
+<p>It works best for rules and calculations. For a page whose design still changes, agree on the test ids first and write the test beside the code.</p>
+<h2>More than functions</h2>
+<p>Speed, security and accessibility are often left until the end, and are then hard to change. A small check early beats a large audit late:</p>
+<ul>
+<li><strong>Accessibility.</strong> Run a scan in your browser tests. Try it on <a href="/practice/accessibility">Accessibility</a>. A scan finds only part of the problems, so also use the page with a keyboard.</li>
+<li><strong>Speed.</strong> Give important pages a time limit in a test. See <a href="/practice/performance">Performance</a>.</li>
+<li><strong>Security.</strong> Scan dependencies and look for secrets in each pull request. Test that a user can’t open what isn’t theirs.</li>
+</ul>
+<h2>Shift right as well</h2>
+<p>Some things only show with real users, real data and real traffic. Shift-right testing covers those: release to a few people first, watch errors and speed, and be ready to switch the feature off.</p>
+{{diagram:shift-left-and-right}}
+<p>Shifting right isn’t testing on your customers. It is for what you couldn’t have found before.</p>
+<h2>Four ways to do it</h2>
+<p>Donald Firesmith of the Software Engineering Institute describes four types. Most teams today do the third.</p>
+<div class="scroll"><table><thead><tr><th>Type</th><th>What moves</th></tr></thead><tbody>
+<tr><td>Traditional</td><td>From testing through the screen to unit and integration tests. This is the <a href="/testing-pyramid">testing pyramid</a>.</td></tr>
+<tr><td>Incremental</td><td>One large project becomes a few smaller ones, each with its own testing.</td></tr>
+<tr><td>Agile and DevOps</td><td>Many short rounds of work, with tests in every one of them.</td></tr>
+<tr><td>Model-based</td><td>Requirements and designs that can be run are tested before the software exists.</td></tr>
+</tbody></table></div>
+<h2>Start in four weeks</h2>
+<ol>
+<li><strong>Week 1: look back.</strong> Take the last ten bugs that reached users. For each, write down the earliest step that could have caught it.</li>
+<li><strong>Week 2: automate one check.</strong> Run what you already have, even five <a href="/glossary#smoke-test">smoke tests</a>, on every pull request. <a href="/learn/run-tests-in-a-pipeline">Run tests in a pipeline</a> shows how.</li>
+<li><strong>Week 3: have the conversation.</strong> Pick one feature and discuss examples before the code. Turn them into tests.</li>
+<li><strong>Week 4: make it a habit.</strong> A change is done when its tests are in the same pull request. Fix or remove any test that fails at random.</li>
+</ol>
+<p>Then look at the bugs again. These numbers show whether it helps: how many bugs reach users, how long a change waits for its test result, and how old a bug is when it is found.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Only moving the work.</strong> Developers get the testing and no time for it. Plan the time.</li>
+<li><strong>Leaving testers out.</strong> They know how things break. Bring them to the first conversation, not to the last week.</li>
+<li><strong>Everything on every change.</strong> If the checks take an hour, people go around them. Keep that run under ten minutes and move the rest to the night.</li>
+<li><strong>Nothing at the end.</strong> Early tests answer questions you thought of. Keep time to explore.</li>
+</ul>

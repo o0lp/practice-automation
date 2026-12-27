@@ -1,5 +1,6 @@
 // Turns site/ into the static files in dist/, and writes the OpenAPI document from the API's own route definitions.
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import mermaid from 'mermaid';
 import { allRoutes } from '../src/definitions.ts';
 import { openApi } from '../src/openapi.ts';
 import { PIPELINES } from './pipelines.mjs';
@@ -47,7 +48,20 @@ for (const file of (await readdir(at('site/learn'))).filter((name) => name.endsW
 }
 lessons.sort((a, b) => a.order - b.order);
 
-const nav = (current) => [{ id: 'learn', name: 'Learn', pages: lessons }, ...groups].map((group) => `
+// Pages that explain, such as the glossary. Each is at the top level of the site: /glossary.
+const reference = [];
+for (const file of (await readdir(at('site/reference'))).filter((name) => name.endsWith('.html'))) {
+  const { meta, body } = parse(file, await readFile(at(`site/reference/${file}`), 'utf8'));
+  const slug = file.replace('.html', '');
+  reference.push({ slug, ...meta, path: `/${slug}`, body });
+}
+reference.sort((a, b) => a.order - b.order);
+
+const glossary = JSON.parse(await readFile(at('site/reference/glossary.json'), 'utf8'));
+const terms = glossary.flatMap((topic) => topic.terms);
+for (const page of reference) page.summary = page.summary.replace('{{termCount}}', String(terms.length));
+
+const nav = (current) => [{ id: 'learn', name: 'Learn', pages: lessons }, { id: 'reference', name: 'Testing explained', pages: reference }, ...groups].map((group) => `
 <details class="nav-group" data-testid="nav-${group.id}"${group.pages.some((page) => page.path === current) ? ' open' : ''}><summary data-testid="nav-${group.id}-summary">${group.name}</summary><ul data-testid="nav-${group.id}-list">
 ${group.pages.map((page) => `<li data-testid="nav-item"><a data-testid="nav-${page.slug}" href="${page.path}"${page.path === current ? ' aria-current="page"' : ''}>${escape(page.title)}</a></li>`).join('\n')}
 </ul></details>`).join('');
@@ -83,7 +97,7 @@ ${path === '/404' ? '<meta name="robots" content="noindex">' : searchTags({ sear
 <a class="skip" data-testid="skip-link" href="#main">Skip to content</a>
 <header class="top" data-testid="site-header">
 <a class="brand" data-testid="site-name" href="/"><img data-testid="site-logo" src="/assets/icon.svg" alt="" width="26" height="26">Practice Automation</a>
-<nav class="top-links" data-testid="site-links" aria-label="Site"><a data-testid="site-learn" href="/learn">Learn</a><a data-testid="site-pages" href="/">Pages</a><a data-testid="site-api" href="/api-docs">API</a><a data-testid="site-guide" href="/guide">Guide</a><a data-testid="site-github" href="https://github.com/o0lp/practice-automation">GitHub</a></nav>
+<nav class="top-links" data-testid="site-links" aria-label="Site"><a data-testid="site-learn" href="/learn">Learn</a><a data-testid="site-glossary" href="/glossary">Glossary</a><a data-testid="site-pages" href="/">Pages</a><a data-testid="site-api" href="/api-docs">API</a><a data-testid="site-guide" href="/guide">Guide</a><a data-testid="site-github" href="https://github.com/o0lp/practice-automation">GitHub</a></nav>
 <button type="button" class="quiet" id="inspect-toggle" data-testid="inspect-toggle" aria-pressed="false">Inspect elements</button>
 <button type="button" class="quiet" id="theme-toggle" data-testid="theme-toggle">Dark theme</button>
 </header>
@@ -198,6 +212,83 @@ ${checklist('task', 'Your turn', 'Task', lesson.tasks.map(withTestIds))}
   });
 }
 
+// Mermaid draws in Node, so visitors load no script for it. Its colours come from the --mermaid-* properties in site.css, which follow the theme.
+// Arial and its free twin Liberation Sans have the same widths, so the text fits its boxes on every computer.
+mermaid.initialize({ deterministic: true, theme: 'base', themeVariables: { fontFamily: 'Arial, Liberation Sans, Helvetica, sans-serif' }, flowchart: { wrappingWidth: 300 }, block: { padding: 16 } });
+
+/** Draws site/diagrams/<name>.mmd, with a caption and its source. The file starts with an alt and a caption comment. */
+async function diagram(name) {
+  const file = (await readFile(at(`site/diagrams/${name}.mmd`), 'utf8')).replaceAll('\r\n', '\n');
+  const [, alt, caption, source] = file.match(/^%% alt: (.+)\n%% caption: (.+)\n([\s\S]+)$/) ?? [];
+  if (!source) throw new Error(`${name}.mmd must start with an alt and a caption comment.`);
+  const { svg, width, warnings } = await mermaid.render(`diagram-${name}`, source);
+  if (warnings.length) throw new Error(`${name}.mmd: ${warnings.map(({ message }) => message).join(' ')}`);
+  return `<figure class="diagram" data-testid="diagram-${name}"><div class="scroll" tabindex="0" role="region" aria-label="Diagram: ${escape(caption)}" data-testid="diagram-view">${svg.replace('style="', `style="min-width:${Math.round(width * 0.65)}px;`).replace('<svg ', `<svg data-testid="diagram-image" aria-label="${escape(alt)}" `)}</div>
+<figcaption data-testid="diagram-caption">${escape(caption)}</figcaption>
+<details data-testid="diagram-source"><summary data-testid="diagram-source-summary">Mermaid source</summary><div class="stack"><pre tabindex="0" role="region" aria-label="Mermaid source: ${escape(caption)}" data-testid="diagram-source-text"><code>${escape(source.trim())}</code></pre><button type="button" class="quiet" data-testid="diagram-copy" data-copy-diagram>Copy</button></div></details></figure>`;
+}
+
+/** Fills {{diagram:name}}. Runs last, so that nothing else rewrites the drawing. */
+async function fillDiagrams(html) {
+  const names = [...new Set([...html.matchAll(/\{\{diagram:([\w-]+)\}\}/g)].map(([, name]) => name))];
+  const drawn = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await diagram(name)])));
+  return html.replace(/\{\{diagram:([\w-]+)\}\}/g, (_, name) => drawn[name]);
+}
+
+/** The glossary, from site/reference/glossary.json. The id of a term is its address, so it never changes. */
+function glossaryList() {
+  const byId = new Map(terms.map((term) => [term.id, term]));
+  const ids = [...glossary, ...terms].map(({ id }) => id);
+  const twice = ids.filter((id, index) => ids.indexOf(id) !== index);
+  if (twice.length) throw new Error(`The glossary uses an id twice: ${twice.join(', ')}.`);
+  const names = new Map([...pages.map((page) => [page.path, page.title]), ...lessons.map((lesson) => [lesson.path, `Lesson: ${lesson.title}`])]);
+  const link = (id, from) => {
+    if (!byId.has(id)) throw new Error(`${from} in the glossary points to ${id}, which isn’t there.`);
+    return `<a data-testid="term-related" href="#${id}">${byId.get(id).term}</a>`;
+  };
+  const place = (target, from) => {
+    const [name, path] = Array.isArray(target) ? target : [names.get(target), target];
+    if (!name) throw new Error(`${from} in the glossary points to ${path}, which isn’t there.`);
+    return `<a data-testid="term-try" href="${path}">${escape(name)}</a>`;
+  };
+  const row = (id, name, text) => `<div><dt data-testid="term-${id}-label">${name}</dt><dd data-testid="term-${id}">${text}</dd></div>`;
+  const entry = (term) => {
+    for (const key of ['id', 'term', 'what', 'when', 'how', 'see']) if (!term[key]) throw new Error(`${term.id} in the glossary has no ${key}.`);
+    return `<article class="term" id="${term.id}" data-term data-testid="term" aria-labelledby="${term.id}-name"><h3 id="${term.id}-name" data-testid="term-name"><a data-testid="term-link" href="#${term.id}">${term.term}</a></h3>${term.also ? `<p class="hint" data-testid="term-also">Also: ${term.also.join(', ')}</p>` : ''}
+<p data-testid="term-what">${term.what}</p>
+<dl data-testid="term-details">${row('when', 'When', term.when)}${row('how', 'How', term.how)}${term.try ? row('practice', 'Try it', term.try.map((target) => place(target, term.id)).join(', ')) : ''}${row('see', 'See also', term.see.map((id) => link(id, term.id)).join(', '))}</dl></article>${term.diagram ? `\n{{diagram:${term.diagram}}}` : ''}`;
+  };
+  return `<div class="row glossary-filter" data-testid="glossary-filter"><label for="term-filter" data-testid="term-filter-label">Find a term</label><input id="term-filter" type="search" placeholder="smoke, mock, flaky…" data-testid="term-filter"><label for="term-topic" data-testid="term-topic-label">Topic</label><select id="term-topic" data-testid="term-topic"><option value="" data-testid="term-topic-option">All topics</option>${glossary.map(({ id, name }) => `<option value="${id}" data-testid="term-topic-option">${name}</option>`).join('')}</select><span id="term-status" role="status" data-testid="term-status">${terms.length} terms</span></div>
+<details class="term-index" data-testid="term-index"><summary data-testid="term-index-summary">All terms from A to Z</summary><ul data-testid="term-index-list">${[...terms].sort((a, b) => a.term.localeCompare(b.term, 'en')).map((term) => `<li data-testid="term-index-item"><a data-testid="term-index-link" href="#${term.id}">${term.term}</a></li>`).join('')}</ul></details>
+${glossary.map((topic) => `<section class="topic" data-topic="${topic.id}" data-testid="topic-${topic.id}" aria-labelledby="${topic.id}"><h2 id="${topic.id}" data-testid="topic-name">${topic.name}</h2><p data-testid="topic-intro">${topic.intro}</p>
+${topic.diagram ? `{{diagram:${topic.diagram}}}\n` : ''}${topic.terms.map(entry).join('\n')}</section>`).join('\n')}`;
+}
+
+/** A page from site/reference. Headings get an id, and a page with several gets a table of contents. */
+async function referencePage(page) {
+  adPages.push(page.path);
+  const isGlossary = page.slug === 'glossary';
+  const headings = [];
+  const body = page.body.trim().replace(/<h2>(.*?)<\/h2>/g, (_, text) => { headings.push([slugify(text), text]); return `<h2 id="${slugify(text)}">${text}</h2>`; });
+  const contents = headings.length ? `<nav class="contents" aria-label="On this page" data-testid="contents"><p data-testid="contents-title">On this page</p><ul data-testid="contents-list">${headings.map(([id, text]) => `<li data-testid="contents-item"><a data-testid="contents-link" href="#${id}">${text}</a></li>`).join('')}</ul></nav>\n` : '';
+  const sources = page.sources ? `\n<h2 id="sources">Sources</h2>\n<ul>${page.sources.map(([name, href]) => `<li><a href="${href}">${name}</a></li>`).join('')}</ul>` : '';
+  const text = withTestIds(fillLesson(page.slug, body + sources).replace('{{glossary}}', () => glossaryList()));
+  const plain = (html) => html.replace(/<[^>]+>/g, '');
+  return layout({
+    ...page,
+    ads: true,
+    description: isGlossary ? page.summary : `${page.summary} With diagrams and examples.`,
+    data: isGlossary
+      ? { '@type': 'DefinedTermSet', name: page.title, url: SITE + page.path, inLanguage: 'en', hasDefinedTerm: terms.map((term) => ({ '@type': 'DefinedTerm', name: term.term, ...(term.also && { alternateName: term.also }), description: plain(term.what), url: `${SITE}${page.path}#${term.id}` })) }
+      : breadcrumbs([reference[0].title, reference[0].path], [page.title, page.path]),
+    scripts: ['/assets/learn.js', '/assets/reference.js'],
+    main: `${intro('Testing explained', page)}
+<div class="prose reference" data-testid="reference">
+${contents}${await fillDiagrams(text)}
+</div>`,
+  });
+}
+
 const lessonList = `<ol class="lessons" data-testid="lessons">
 ${lessons.map((lesson) => `<li data-testid="lesson-item" data-lesson-link="${lesson.slug}"><a data-testid="lesson-${lesson.slug}" href="${lesson.path}">${escape(lesson.title)}</a> <span class="tag" data-testid="lesson-state" hidden>Done</span><p data-testid="lesson-summary">${escape(lesson.summary)}</p></li>`).join('\n')}
 </ol>`;
@@ -222,6 +313,8 @@ for (const [index, lesson] of lessons.entries()) {
   if (lesson.script) await cp(at(`site/learn/${lesson.slug}.js`), at(`dist/learn/${lesson.slug}.js`));
 }
 
+for (const page of reference) await writeFile(at(`dist/${page.slug}.html`), await referencePage(page));
+
 const fill = (text) => text.replaceAll('{{lessons}}', lessonList).replaceAll('{{languages}}', variantOptions(Object.keys(examples))).replaceAll('{{lessonCount}}', String(lessons.length)).replaceAll('{{pages}}', homeList).replaceAll('{{pageCount}}', String(pages.length)).replaceAll('{{routeCount}}', String(allRoutes.length));
 const DATA = {
   '/': { '@type': 'WebSite', name: 'Practice Automation', url: `${SITE}/` },
@@ -242,6 +335,7 @@ await writeFile(at('dist/catalog.json'), JSON.stringify({
   version,
   pages: pages.map(({ slug, title, category, summary, path, scenarios, testIds }) => ({ slug, title, category, summary, path, scenarios, testIds })),
   lessons: lessons.map(({ slug, title, summary, path }) => ({ slug, title, summary, path })),
+  reference: reference.map(({ slug, title, summary, path }) => ({ slug, title, summary, path })),
 }, null, 2));
 // AdSense loads from addresses that Google doesn't publish, so a page with ads can't list them.
 await writeFile(at('dist/_headers'), `${(await readFile(at('site/_headers'), 'utf8')).trimEnd()}\n${adPages.map((path) => `
@@ -251,11 +345,11 @@ ${path}
   Content-Security-Policy: object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
   Referrer-Policy: strict-origin-when-cross-origin
 `).join('')}`);
-const indexed = ['/', '/learn', '/guide', '/api-docs', ...lessons.map(({ path }) => path), ...pages.map(({ path }) => path)];
+const indexed = ['/', '/learn', '/guide', '/api-docs', ...reference.map(({ path }) => path), ...lessons.map(({ path }) => path), ...pages.map(({ path }) => path)];
 await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${indexed.map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}
 </urlset>
 `);
 await writeFile(at('dist/robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
-console.log(`Built ${pages.length} practice pages, ${lessons.length} lessons and ${allRoutes.length} API routes.`);
+console.log(`Built ${pages.length} practice pages, ${lessons.length} lessons, ${reference.length} reference pages and ${allRoutes.length} API routes.`);

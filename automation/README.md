@@ -36,7 +36,7 @@ The runner compares what the site publishes about itself with what the passing t
 
 | What | Where the list comes from | Covered when a passing test |
 | --- | --- | --- |
-| Pages | `/catalog.json`, and the home, course, guide, API and 404 pages | opened it, and found its heading and no script errors |
+| Pages | `/catalog.json`, which also lists the lessons and reference pages, and the home, course, guide, API and 404 pages | opened it, and found its heading and no script errors |
 | Things to test | The list on each practice page, in `/catalog.json` | names it with `[Scenario]` and opened that page |
 | Test ids | `/catalog.json` | found it on its page |
 | Controls | The buttons, fields and other controls on each page when it opens | used it. For a control that is always off, it checked that it is off |

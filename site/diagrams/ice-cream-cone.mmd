@@ -1,0 +1,13 @@
+%% alt: The pyramid upside down. Many end-to-end tests form a wide top, above some API and integration tests and very few unit tests.
+%% caption: The ice cream cone: slow, and a failure rarely says what broke.
+block
+  columns 6
+  e2e["End-to-end: many"]:6
+  space api["API and integration: some"]:4 space
+  space:2 unit["Unit: few"]:2 space:2
+  classDef top fill:#fbe9e6,stroke:#a92a1d
+  classDef middle fill:#fff1cc,stroke:#8a6500
+  classDef base fill:#dff1ec,stroke:#0c6b58
+  class e2e top
+  class api middle
+  class unit base
