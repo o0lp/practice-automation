@@ -111,10 +111,11 @@ for (const [name, paths] of Object.entries({
   });
 }
 
-test('every page links to both ways to support the site', async ({ page, visit }) => {
+test('every page links to both ways to support the site and to its disclaimer', async ({ page, visit }) => {
   await visit('buttons');
   await expect(page.getByTestId('github-sponsors')).toHaveAttribute('href', 'https://github.com/sponsors/o0lp');
   await expect(page.getByTestId('buy-me-a-coffee')).toHaveAttribute('href', 'https://buymeacoffee.com/greggismonb');
+  await expect(page.getByTestId('legal-link')).toHaveAttribute('href', 'https://o0lp.com/legal#practice-automation');
 });
 
 test('pages ask the network not to add anything to them', async ({ request }) => {

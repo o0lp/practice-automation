@@ -115,6 +115,7 @@ public sealed class SiteTests : BrowserTest
         await Expect(Get("scenario-done").First).Not.ToBeCheckedAsync();
         await Expect(Get("github-sponsors")).ToHaveAttributeAsync("href", "https://github.com/sponsors/o0lp");
         await Expect(Get("buy-me-a-coffee")).ToHaveAttributeAsync("href", new System.Text.RegularExpressions.Regex("^https://buymeacoffee.com/"));
+        await Expect(Get("legal-link")).ToHaveAttributeAsync("href", "https://o0lp.com/legal#practice-automation");
     }
 
     [Test]
