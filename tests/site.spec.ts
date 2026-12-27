@@ -179,25 +179,59 @@ test.describe('analytics', () => {
 
   test('counts people, without cookies where they need consent', async ({ page, baseURL }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
-    const requests = await open(page, baseURL!, '/guide?sandbox=mine&utm_source=news');
+    const requests = await open(page, baseURL!, '/?sandbox=mine&utm_source=news');
     // The script only runs if the content security policy lets it.
     await page.waitForFunction(() => (window as any).tagLoaded);
     expect(requests).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-E60BNN29BN']);
     const calls = await page.evaluate(() => (window as any).dataLayer.map((call: IArguments) => [...call]));
     expect(calls[0]).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'granted', ad_storage: 'denied' })]);
     expect(calls[1]).toEqual(['consent', 'default', expect.objectContaining({ analytics_storage: 'denied', region: expect.arrayContaining(['DE', 'GB', 'CH']) })]);
-    expect(calls.at(-1)).toEqual(['config', 'G-E60BNN29BN', expect.objectContaining({ page_location: `${site}/guide?utm_source=news` })]);
+    expect(calls.at(-1)).toEqual(['config', 'G-E60BNN29BN', expect.objectContaining({ page_location: `${site}/?utm_source=news` })]);
   });
 
   test('stays out of automated browsers', async ({ page, baseURL }) => {
-    expect(await open(page, baseURL!, '/guide')).toEqual([]);
+    expect(await open(page, baseURL!, '/')).toEqual([]);
     expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
+  });
+
+  test('a visitor who said no on a page with ads is not counted anywhere', async ({ page, baseURL, context }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await context.addCookies([{ name: 'o0lp_privacy', value: 'denied', domain: '.o0lp.com', path: '/' }]);
+    expect(await open(page, baseURL!, '/')).toEqual([]);
+  });
+
+  test('ads are only on pages that people read', async ({ request }) => {
+    const ads = async (path: string) => {
+      const response = await request.get(path);
+      const policy = response.headers()['content-security-policy'];
+      const [visitors, analytics] = await response.text().then((html) => [html.includes('/assets/visitors.js'), html.includes('/assets/analytics.js')]);
+      expect(visitors, path).toBe(!analytics);
+      // Two policies would both apply, and the strict one would block the ads.
+      expect(policy.match(/object-src/g), path).toHaveLength(1);
+      expect(policy.includes("default-src 'self'"), path).toBe(!visitors);
+      return visitors;
+    };
+    for (const path of ['/guide', '/learn', '/learn/test-data']) expect(await ads(path), path).toBe(true);
+    for (const path of ['/', '/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe(false);
+  });
+
+  test('pages with ads load the shared script for people, and nothing in automated browsers', async ({ page, baseURL }) => {
+    const shared: string[] = [];
+    await page.route('https://o0lp.com/**', (route) => { shared.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: '' }); });
+    expect(await open(page, baseURL!, '/guide')).toEqual([]);
+    await expect(page.getByTestId('privacy-choices')).toHaveCount(0);
+    expect(shared).toEqual([]);
+
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await page.reload();
+    await expect(page.getByTestId('privacy-choices')).toBeVisible();
+    await expect.poll(() => shared).toEqual(['https://o0lp.com/shared/site.js']);
   });
 
   test('stays off on a copy at another address', async ({ page, baseURL }) => {
     test.skip(baseURL === site, 'This is the public address.');
     await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
-    await page.goto('/guide');
+    await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
   });

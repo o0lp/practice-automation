@@ -64,7 +64,10 @@ ${Object.entries(tags).map(([name, content]) => `<meta property="${name}" conten
 
 const breadcrumbs = (...steps) => ({ '@type': 'BreadcrumbList', itemListElement: steps.map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: SITE + path })) });
 
-const layout = ({ title, summary, path, main, scripts = [], searchTitle = `${title} | Practice Automation`, description = summary, data }) => `<!doctype html>
+// Pages with ads. visitors.js counts visits there too, because one question to visitors in Europe has to cover both.
+const adPages = [];
+
+const layout = ({ title, summary, path, main, ads = false, scripts = [], searchTitle = `${title} | Practice Automation`, description = summary, data }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -93,7 +96,7 @@ ${main}
 <footer class="bottom" data-testid="site-footer"><span>Your sandbox: <code id="sandbox-id" data-testid="sandbox-id"></code></span><button type="button" class="quiet" id="sandbox-reset" data-testid="sandbox-reset">Reset my data</button><span id="sandbox-status" data-testid="sandbox-status" role="status"></span><nav class="support" data-testid="support-links" aria-label="Support"><span data-testid="support-text">Free and open source. Support it:</span><a data-testid="github-sponsors" href="https://github.com/sponsors/o0lp">GitHub Sponsors</a><a data-testid="buy-me-a-coffee" href="https://buymeacoffee.com/greggismonb">Buy Me a Coffee</a></nav></footer>
 <script type="module" src="/assets/site.js"></script>
 <script type="module" src="/assets/inspect.js"></script>
-<script type="module" src="/assets/analytics.js"></script>
+<script type="module" src="/assets/${ads ? 'visitors' : 'analytics'}.js"></script>
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 <script type="module" src="/assets/ready.js"></script>
 </body>
@@ -174,9 +177,13 @@ ${options.map((option, choice) => `<label class="choice" data-testid="option-lab
 <p class="answer" role="status" data-testid="question-result" data-why="${escape(why)}"></p></fieldset>`).join('\n')}</section>`;
 
 function lessonPage(lesson, index) {
+  // A lesson with its own script has exercises that people automate, so it stays free of ads.
+  const ads = !lesson.script;
+  if (ads) adPages.push(lesson.path);
   const [before, after] = [lessons[index - 1], lessons[index + 1]];
   return layout({
     ...lesson,
+    ads,
     searchTitle: `${lesson.title}: test automation course | Practice Automation`,
     description: `${lesson.summary} A free lesson with code in ${languages}.`,
     data: breadcrumbs(['Learn', '/learn'], [lesson.title, lesson.path]),
@@ -222,7 +229,9 @@ const DATA = {
 };
 for (const [file, path] of [['home.html', '/'], ['learn.html', '/learn'], ['guide.html', '/guide'], ['api-docs.html', '/api-docs'], ['404.html', '/404']]) {
   const { meta, body } = parse(file, await readFile(at(`site/${file}`), 'utf8'));
-  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, summary: fill(meta.summary), path, main: withTestIds(fill(body)), data: DATA[path] }));
+  const ads = path === '/learn' || path === '/guide';
+  if (ads) adPages.push(path);
+  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, summary: fill(meta.summary), path, ads, main: withTestIds(fill(body)), data: DATA[path] }));
 }
 
 await mkdir(at('dist/vendor'), { recursive: true });
@@ -234,7 +243,14 @@ await writeFile(at('dist/catalog.json'), JSON.stringify({
   pages: pages.map(({ slug, title, category, summary, path, scenarios, testIds }) => ({ slug, title, category, summary, path, scenarios, testIds })),
   lessons: lessons.map(({ slug, title, summary, path }) => ({ slug, title, summary, path })),
 }, null, 2));
-await cp(at('site/_headers'), at('dist/_headers'));
+// AdSense loads from addresses that Google doesn't publish, so a page with ads can't list them.
+await writeFile(at('dist/_headers'), `${(await readFile(at('site/_headers'), 'utf8')).trimEnd()}\n${adPages.map((path) => `
+${path}
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  Content-Security-Policy: object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'
+  Referrer-Policy: strict-origin-when-cross-origin
+`).join('')}`);
 const indexed = ['/', '/learn', '/guide', '/api-docs', ...lessons.map(({ path }) => path), ...pages.map(({ path }) => path)];
 await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
