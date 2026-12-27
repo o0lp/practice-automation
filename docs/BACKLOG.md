@@ -16,7 +16,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 ## Upkeep
 
-- [ ] **Keep one flood from stopping every API (API).** Asked for by the owner on 2026-12-27: growth must not cost much. Built: 1,500 API requests a minute for each address, in front of the sandboxes. Acceptance criteria: a test gets a 429 after the limit while another address still gets an answer; the suites pass on the live site with the limit on.
+- [x] **Keep one flood from stopping every API (API).** Asked for by the owner on 2026-12-27. Done that day: one address gets 1,500 API requests a minute, in front of the sandboxes. A test on a local copy gets a 429 after that while another address still gets an answer, and the suites passed on the live site with the limit on. The live site itself was not flooded.
 
 - [ ] **Keep example versions together (Examples).** Dependabot doesn’t watch the package versions in `examples/` or the container images in `examples/examples.json`. Acceptance criteria: an outdated version is reported without somebody looking for it, and a package is never updated without its image.
 - [ ] **Use `CoverageEvidence` in the test suites (Automation).** It replaces the classes of our own in `automation/`. It waits for [Softly.Automation 0.6.0](https://github.com/o0lp/automation-framework/blob/main/docs/BACKLOG.md). Acceptance criteria: those classes are gone; anything without a passing test still fails the run.
