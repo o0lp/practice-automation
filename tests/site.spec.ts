@@ -116,6 +116,7 @@ test('every page links to both ways to support the site and to its disclaimer', 
   await visit('buttons');
   await expect(page.getByTestId('github-sponsors')).toHaveAttribute('href', 'https://github.com/sponsors/o0lp');
   await expect(page.getByTestId('buy-me-a-coffee')).toHaveAttribute('href', 'https://buymeacoffee.com/greggismonb');
+  await expect(page.getByTestId('contact-link')).toHaveAttribute('href', 'https://o0lp.com/contact?about=practice-automation');
   await expect(page.getByTestId('legal-link')).toHaveAttribute('href', 'https://o0lp.com/legal#practice-automation');
 });
 
