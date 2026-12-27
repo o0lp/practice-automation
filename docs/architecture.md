@@ -45,6 +45,8 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 
 **Slow routes stay out of the Durable Object.** Delays, streams and WebSockets hold no data and run in the Worker. Waiting there costs nothing, but waiting in a Durable Object counts towards its daily limit.
 
+**One address can’t use up the limits.** The Worker counts API requests per visitor and minute before a sandbox is asked. See [Cost](deployment.md#cost).
+
 **Nothing that visitors send is published.** Uploads are described and thrown away. API replies carry a content security policy that stops them running as pages. The shop accepts only two made-up card numbers.
 
 **Credentials in the source are public.** The passwords, API key, OAuth client and signing key are part of the exercises.

@@ -4,7 +4,7 @@ import { Problem } from './problem.ts';
 import type { State } from './state.ts';
 
 export type Env = {
-  Bindings: { ASSETS: Fetcher; SANDBOX: DurableObjectNamespace };
+  Bindings: { ASSETS: Fetcher; SANDBOX: DurableObjectNamespace; PER_VISITOR: RateLimit };
   Variables: { db: State; touch: () => void };
 };
 export type Ctx = Context<Env>;
