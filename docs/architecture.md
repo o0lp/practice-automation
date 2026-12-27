@@ -10,6 +10,7 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | `site/frames` | Pages shown inside iframes and pop-up windows |
 | `site/assets` | The shared stylesheet, helpers and icon |
 | `site/assets/inspect.js` | The element inspector |
+| `site/assets/visitors.js` | Analytics and ads for people, on the pages they read |
 | `scripts/pipelines.mjs` | Writes the pipeline files that the course shows |
 | `scripts/build.mjs` | Turns `site/` into `dist/`, and writes `/openapi.json` and `/catalog.json` |
 | `src/index.ts` | The entry point, and the `Sandbox` class that stores data |
@@ -26,6 +27,8 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 **Lessons quote code that runs.** The build copies marked parts of `examples/` into the lessons, and CI runs every project in it. The install and test commands in the pipelines are the same ones that CI runs. CI does not run the generated Azure, GitLab and Jenkins files themselves.
 
 **Two sets of tests.** `tests/` checks what only this repository knows, such as the build, the lessons’ code and the markup. `automation/` uses the site as a visitor’s test suite would, from the outside and on any copy of it. It compares what its passing tests did with `/catalog.json` and `/openapi.json`, so a page or route can’t be added without a test.
+
+**Ads and analytics stay away from tests.** The course page, the guide and the lessons without exercises can show ads and count visits. The home page only counts visits. Practice pages, the API page and lessons with exercises load neither. On the pages that do, `visitors.js` does nothing in an automated browser, on a copy of the site, or on the older address, so a test never meets an extra element or request. Bot traffic on ads also breaks Google’s rules. The build picks the pages and gives each a content security policy that allows what it loads. The [shared script](https://github.com/o0lp/o0lp-site/blob/main/docs/google.md) of all o0lp.com sites asks visitors in Europe first and holds the Google ids.
 
 **Progress stays in the browser.** Ticked tasks, finished lessons and bug report drafts are in local storage. Nothing is sent to the server.
 

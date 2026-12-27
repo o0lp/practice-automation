@@ -124,3 +124,50 @@ test('pages ask the network not to add anything to them', async ({ request }) =>
     expect(await response.text(), path).not.toContain('cloudflareinsights');
   }
 });
+
+test('only pages that people read can count visits or show ads', async ({ request }) => {
+  const ads = async (path: string) => {
+    const response = await request.get(path);
+    const policy = response.headers()['content-security-policy'];
+    // Two policies would both apply, and the strict one would block the ads.
+    expect(policy.match(/object-src/g), path).toHaveLength(1);
+    const tag = (await response.text()).match(/visitors\.js" data-ads="(\w+)"/)?.[1] ?? 'none';
+    expect(policy.includes("default-src 'self'"), path).toBe(tag !== 'true');
+    // The older address keeps the strict policy on the home page, and visitors.js does nothing there.
+    if (!response.url().includes('.workers.dev/')) expect(policy.includes('google'), path).toBe(tag === 'false');
+    return tag;
+  };
+  expect(await ads('/')).toBe('false');
+  for (const path of ['/guide', '/learn', '/learn/test-data']) expect(await ads(path), path).toBe('true');
+  for (const path of ['/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe('none');
+});
+
+test('automated browsers get no analytics, no ads and nothing extra on the page', async ({ page }) => {
+  await page.route(/^https:\/\/practice-automation\.o0lp\.com\//, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    await route.fulfill({ response: await page.request.get(pathname) });
+  });
+  const outside: string[] = [];
+  await page.route(/^https:\/\/(?!practice-automation\.)/, (route) => { outside.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: '' }); });
+  await page.goto('https://practice-automation.o0lp.com/guide');
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  await expect(page.getByTestId('privacy-choices')).toHaveCount(0);
+  expect(outside).toEqual([]);
+
+  // The same page for a person.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+  await page.reload();
+  await expect(page.getByTestId('privacy-choices')).toBeVisible();
+  await expect(page.locator('script[src="https://o0lp.com/shared/site.js"]')).toHaveAttribute('data-ads', 'true');
+  expect(outside).toEqual(['https://o0lp.com/shared/site.js']);
+});
+
+test('search engines get one address for each page', async ({ page, request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  for (const path of ['/', '/guide', '/practice/buttons', '/learn/test-data']) {
+    expect(sitemap).toContain(`<loc>https://practice-automation.o0lp.com${path}</loc>`);
+    await page.goto(path);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://practice-automation.o0lp.com${path}`);
+  }
+  expect(await (await request.get('/no-such-page')).text()).toContain('noindex');
+});

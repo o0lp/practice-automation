@@ -4,6 +4,7 @@ import { allRoutes } from '../src/definitions.ts';
 import { openApi } from '../src/openapi.ts';
 import { PIPELINES } from './pipelines.mjs';
 
+const SITE = 'https://practice-automation.o0lp.com';
 const root = new URL('../', import.meta.url);
 const at = (path) => new URL(path, root);
 const { version } = JSON.parse(await readFile(at('package.json'), 'utf8'));
@@ -52,7 +53,23 @@ const nav = (current) => [{ id: 'learn', name: 'Learn', pages: lessons }, ...gro
 ${group.pages.map((page) => `<li data-testid="nav-item"><a data-testid="nav-${page.slug}" href="${page.path}"${page.path === current ? ' aria-current="page"' : ''}>${escape(page.title)}</a></li>`).join('\n')}
 </ul></details>`).join('');
 
-const layout = ({ title, summary, path, main, scripts = [], head = '' }) => `<!doctype html>
+// Where people read, visitors.js may count visits ('count') or also show ads ('ads'). Pages that tests work on never get it.
+const visitors = new Map();
+const listed = [];
+
+const layout = ({ title, summary, path, main, scripts = [], head = '', audience }) => {
+  if (audience) visitors.set(path, audience);
+  if (path !== '/404') listed.push(path);
+  return document({ title, summary, path, main, scripts, head: `${head}${path === '/404' ? '\n<meta name="robots" content="noindex">' : `
+<link rel="canonical" href="${SITE}${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Practice Automation">
+<meta property="og:title" content="${escape(title)}">
+<meta property="og:description" content="${escape(summary)}">
+<meta property="og:url" content="${SITE}${path}">`}${audience ? `\n<script src="/assets/visitors.js" data-ads="${audience === 'ads'}" defer></script>` : ''}` });
+};
+
+const document = ({ title, summary, path, main, scripts, head }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -160,6 +177,8 @@ function lessonPage(lesson, index) {
   const [before, after] = [lessons[index - 1], lessons[index + 1]];
   return layout({
     ...lesson,
+    // A lesson with its own script has exercises that people automate, so it stays free of ads.
+    audience: lesson.script ? undefined : 'ads',
     scripts: ['/assets/learn.js', ...(lesson.script ? [`/learn/${lesson.slug}.js`] : [])],
     main: `${intro(`Lesson ${index + 1} of ${lessons.length}`, lesson)}
 <div class="prose lesson" data-testid="lesson" data-lesson="${lesson.slug}">
@@ -196,9 +215,9 @@ for (const [index, lesson] of lessons.entries()) {
 }
 
 const fill = (text) => text.replaceAll('{{lessons}}', lessonList).replaceAll('{{languages}}', variantOptions(Object.keys(examples))).replaceAll('{{lessonCount}}', String(lessons.length)).replaceAll('{{pages}}', homeList).replaceAll('{{pageCount}}', String(pages.length)).replaceAll('{{routeCount}}', String(allRoutes.length));
-for (const [file, path] of [['home.html', '/'], ['learn.html', '/learn'], ['guide.html', '/guide'], ['api-docs.html', '/api-docs'], ['404.html', '/404']]) {
+for (const [file, path, audience] of [['home.html', '/', 'count'], ['learn.html', '/learn', 'ads'], ['guide.html', '/guide', 'ads'], ['api-docs.html', '/api-docs'], ['404.html', '/404']]) {
   const { meta, body } = parse(file, await readFile(at(`site/${file}`), 'utf8'));
-  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, path, main: withTestIds(fill(body)) }));
+  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, path, audience, main: withTestIds(fill(body)) }));
 }
 
 await mkdir(at('dist/vendor'), { recursive: true });
@@ -210,6 +229,21 @@ await writeFile(at('dist/catalog.json'), JSON.stringify({
   pages: pages.map(({ slug, title, category, summary, path, scenarios, testIds }) => ({ slug, title, category, summary, path, scenarios, testIds })),
   lessons: lessons.map(({ slug, title, summary, path }) => ({ slug, title, summary, path })),
 }, null, 2));
-await cp(at('site/_headers'), at('dist/_headers'));
-await writeFile(at('dist/robots.txt'), 'User-agent: *\nDisallow: /api/\n');
+const GOOGLE = 'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
+const POLICIES = {
+  count: `default-src 'self'; script-src 'self' https://o0lp.com ${GOOGLE}; style-src 'self' 'unsafe-inline' https://o0lp.com; img-src 'self' data: ${GOOGLE}; connect-src 'self' ${GOOGLE}; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'`,
+  // AdSense loads from addresses that Google doesn't publish, so a page with ads can't list them.
+  ads: "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
+};
+// Cloudflare applies rules in alphabetical order, and a rule can only replace what an earlier one set.
+// “/” comes before “/*”, so the home page needs its full address. `wrangler dev` answers as that address too.
+await writeFile(at('dist/_headers'), `${(await readFile(at('site/_headers'), 'utf8')).trimEnd()}\n${[...visitors].map(([path, audience]) => `
+${path === '/' ? `${SITE}/` : path}
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  Content-Security-Policy: ${POLICIES[audience]}
+  Referrer-Policy: strict-origin-when-cross-origin
+`).join('')}`);
+await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.sort().map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(at('dist/robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`Built ${pages.length} practice pages, ${lessons.length} lessons and ${allRoutes.length} API routes.`);
