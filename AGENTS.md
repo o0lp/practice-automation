@@ -28,8 +28,9 @@ Never run `npm run deploy` unless you were asked to deploy.
 - `dist/` is generated. Edit `site/` instead.
 - Node runs the TypeScript in `src/` directly during the build. Use `.ts` in relative imports, and no enums or parameter properties. Only `src/index.ts` may import from `cloudflare:workers`.
 - `site/assets/ready.js` loads last on every page and frame, and sets `data-ready` once the page’s other module scripts have finished. A script that never finishes keeps the page from being ready.
-- The content security policy in `site/_headers` blocks inline scripts and other sites, except for Google Analytics. Put scripts in files.
-- `site/assets/analytics.js` must never run in an automated browser or on another address. Visitors’ tests would see its requests.
+- The content security policy in `site/_headers` blocks inline scripts and other sites, except for Google Analytics. Put scripts in files. Pages with ads get a wider policy from `scripts/build.mjs`.
+- Never put ads on a practice page or a lesson with exercises.
+- `site/assets/analytics.js` and `visitors.js` must never run in an automated browser or on another address. Visitors’ tests would see its requests.
 - Build elements with `h()` from `/assets/site.js`. Never put user input into `innerHTML`.
 - Bugs in `bug-hunt`, `accessibility`, `links` and `page-errors` are there on purpose, and tests check for them. Don’t fix them.
 - Passwords and keys in the source are published on purpose and protect nothing. Never add a real one.
