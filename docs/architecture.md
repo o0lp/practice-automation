@@ -27,7 +27,7 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 
 **One address for search engines.** `homepage` in `package.json` is the site’s public address. The build uses it for each page’s canonical link and link preview, and for `/sitemap.xml` and `/robots.txt`, so a copy at another address doesn’t compete with the real site in search results. `site/assets/share.png` is the picture in link previews.
 
-**Analytics for people only.** `site/assets/analytics.js` loads Google Analytics on the public address, but not in a browser that a test drives (`navigator.webdriver`). Visitors’ tests then see no requests to other sites, and robots don’t distort the numbers. No advertising features are on, and it sets no cookies where they need consent. `site/guide.html` tells visitors about it.
+**Analytics for people only.** `site/assets/analytics.js` loads Google Analytics on the public address, but not in a browser that a test drives (`navigator.webdriver`). Visitors’ tests then see no requests to other sites, and robots don’t distort the numbers. No advertising features are on, and it sets no cookies where they need consent. People also get a “Privacy choices” button in the footer, which saves the same answer as on the other o0lp.com sites. `site/guide.html` tells visitors about it.
 
 **No front-end framework.** Pages are plain HTML and small scripts, so what a visitor sees in the browser’s developer tools is what is in this repository.
 
