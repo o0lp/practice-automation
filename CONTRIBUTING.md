@@ -12,7 +12,7 @@ Set `BASE_URL` to run the tests against a deployed copy. Set `CHROMIUM_PATH` to 
 
 The [smoke and regression suites](automation/README.md) are a separate .NET project.
 
-Planned work is in the [backlog](docs/backlog.md).
+Planned work is in the [backlog](docs/BACKLOG.md).
 
 ## Add a page
 
