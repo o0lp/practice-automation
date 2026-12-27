@@ -1,0 +1,15 @@
+%% alt: Each step has its own check. The idea is checked with examples and questions, the design with a review of risks, the code with static analysis and unit tests, the merge with API and smoke tests, and the release with regression and exploratory testing.
+%% caption: Testing shifted left. Every step has a check of its own.
+block
+  columns 2
+  I["Idea"] I1["Examples and questions"]
+  D["Design"] D1["Review of the risks"]
+  C["Code"] C1["Static analysis, unit tests"]
+  M["Merge"] M1["API and smoke tests"]
+  R["Release"] R1["Regression, exploring"]
+  I --> D
+  D --> C
+  C --> M
+  M --> R
+  classDef check fill:#fff1cc,stroke:#8a6500
+  class I1,D1,C1,M1,R1 check

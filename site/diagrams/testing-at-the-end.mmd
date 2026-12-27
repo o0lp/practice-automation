@@ -1,0 +1,8 @@
+%% alt: Work goes from idea to design to code to test to release. All testing happens in one step just before the release, and problems found there go all the way back to design and code.
+%% caption: Testing at the end. A misunderstanding from the first week is found in the last.
+flowchart TD
+  I["Idea"] --> D["Design"] --> C["Code"] --> T["Test"] --> R["Release"]
+  T -.->|"Bugs"| C
+  T -.->|"Wrong idea"| D
+  classDef check fill:#fff1cc,stroke:#8a6500
+  class T check

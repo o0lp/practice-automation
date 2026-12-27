@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 const lessons = readdirSync(new URL('../site/learn', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
+const reference = readdirSync(new URL('../site/reference', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => `/${file.replace('.html', '')}`);
 const slugs = readdirSync(new URL('../site/pages', import.meta.url)).filter((file) => file.endsWith('.html')).map((file) => file.replace('.html', ''));
 
 for (const slug of slugs) {
@@ -31,7 +32,7 @@ test('no page is wider than a phone', async ({ page, visit }) => {
   test.slow();
   await page.setViewportSize({ width: 375, height: 700 });
   const wide = [];
-  for (const slug of [...slugs, '../learn', ...lessons.map((lesson) => `../learn/${lesson}`)]) {
+  for (const slug of [...slugs, '../learn', ...lessons.map((lesson) => `../learn/${lesson}`), ...reference.map((path) => `..${path}`)]) {
     await visit(slug);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(slug);
   }
@@ -49,7 +50,7 @@ test('the catalogue lists every page and the home page links to each', async ({ 
 
 test('links between pages work', async ({ page, request }) => {
   const seen = new Set<string>();
-  for (const path of ['/', '/learn', '/guide', '/api-docs', ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)]) {
+  for (const path of ['/', '/learn', '/guide', '/api-docs', ...reference, ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)]) {
     await page.goto(path);
     for (const href of await page.locator('a[href^="/"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')!))) seen.add(href);
   }
@@ -96,7 +97,7 @@ const FINDABLE = 'a, button, input, select, option, textarea, summary, details, 
 
 for (const [name, paths] of Object.entries({
   'practice pages': slugs.map((slug) => (slug === 'locator-challenges' ? `/practice/${slug}?testids=on` : `/practice/${slug}`)),
-  'other pages': ['/', '/learn', '/guide', '/api-docs', '/no-such-page', ...lessons.map((slug) => `/learn/${slug}`)],
+  'other pages': ['/', '/learn', '/guide', '/api-docs', '/no-such-page', ...reference, ...lessons.map((slug) => `/learn/${slug}`)],
 })) {
   test(`every element on the ${name} has a test id`, async ({ page }) => {
     test.slow();
@@ -131,7 +132,7 @@ test('search engines get a sitemap, and a title, description and address for eac
   const { homepage } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${homepage}/sitemap.xml`);
   const addresses = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => address);
-  expect(addresses.map((address) => address.replace(homepage, '')).sort()).toEqual(['/', '/learn', '/guide', '/api-docs', ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)].sort());
+  expect(addresses.map((address) => address.replace(homepage, '')).sort()).toEqual(['/', '/learn', '/guide', '/api-docs', ...reference, ...lessons.map((slug) => `/learn/${slug}`), ...slugs.map((slug) => `/practice/${slug}`)].sort());
 
   const titles = new Set<string>();
   const descriptions = new Set<string>();
@@ -152,8 +153,8 @@ test('search engines get a sitemap, and a title, description and address for eac
     if (data) expect(JSON.parse(data)['@context'], address).toBe('https://schema.org');
   }
   // People's tests check titles, so each still starts with the name of its page.
-  const { pages, lessons: course } = await (await request.get('/catalog.json')).json();
-  for (const { title } of [...pages, ...course, { title: 'Learn' }, { title: 'Guide' }, { title: 'API' }]) expect([...titles].some((full) => full.startsWith(title)), title).toBe(true);
+  const { pages, lessons: course, reference: explained } = await (await request.get('/catalog.json')).json();
+  for (const { title } of [...pages, ...course, ...explained, { title: 'Learn' }, { title: 'Guide' }, { title: 'API' }]) expect([...titles].some((full) => full.startsWith(title)), title).toBe(true);
   expect(titles.size).toBe(addresses.length);
   expect(descriptions.size).toBe(addresses.length);
 });
@@ -212,7 +213,7 @@ test.describe('analytics', () => {
       expect(policy.includes("default-src 'self'"), path).toBe(!visitors);
       return visitors;
     };
-    for (const path of ['/guide', '/learn', '/learn/test-data']) expect(await ads(path), path).toBe(true);
+    for (const path of ['/guide', '/learn', '/learn/test-data', ...reference]) expect(await ads(path), path).toBe(true);
     for (const path of ['/', '/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe(false);
   });
 

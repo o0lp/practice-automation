@@ -1,0 +1,72 @@
+<!--{"title": "The testing pyramid", "order": 2, "searchTitle": "The testing pyramid explained, with diagrams | Practice Automation", "summary": "How many unit, API and end-to-end tests to write, how to choose the level for each test, and how to repair a suite that is upside down.",
+"sources": [["Martin Fowler: Test Pyramid", "https://martinfowler.com/bliki/TestPyramid.html"], ["Ham Vocke: The Practical Test Pyramid", "https://martinfowler.com/articles/practical-test-pyramid.html"], ["Google Testing Blog: Just Say No to More End-to-End Tests", "https://testing.googleblog.com/2015/04/just-say-no-to-more-end-to-end-tests.html"], ["Kent C. Dodds: The Testing Trophy", "https://kentcdodds.com/blog/the-testing-trophy-and-testing-classifications"], ["Spotify: Testing of Microservices", "https://engineering.atspotify.com/2018/1/testing-of-microservices"]]}-->
+<p>The testing pyramid is a picture of a healthy test suite: many small, fast tests at the bottom, and few large, slow ones at the top. Mike Cohn made it known in his 2009 book <em>Succeeding with Agile</em>. The names of the layers differ from team to team. The shape is the point.</p>
+{{diagram:testing-pyramid}}
+<h2>Why this shape</h2>
+<p>A small test runs one piece of code. It takes milliseconds, and when it fails you know where to look. A large test runs the browser, the server, the database and the network together. It proves more, but it is slower, and any of those parts can make it fail.</p>
+<div class="scroll"><table><thead><tr><th>Layer</th><th>Runs</th><th>Typical time for one</th><th>A failure tells you</th><th>Who usually writes it</th></tr></thead><tbody>
+<tr><td><a href="/glossary#unit-test">Unit</a></td><td>One function or class</td><td>Milliseconds</td><td>Which rule is wrong</td><td>Developers</td></tr>
+<tr><td><a href="/glossary#api-test">API</a> and <a href="/glossary#integration-test">integration</a></td><td>A few parts together, without the page</td><td>Under a second to a few seconds</td><td>Which request or connection is wrong</td><td>Developers and testers</td></tr>
+<tr><td><a href="/glossary#end-to-end-test">End-to-end</a></td><td>The whole product, as a user</td><td>Seconds to minutes</td><td>That something on the way is wrong</td><td>Testers and developers</td></tr>
+</tbody></table></div>
+<p>So check each rule as low as you can, and use the top only for what the lower layers can’t show: that the parts work together for a real user.</p>
+<h2>How many of each</h2>
+<p>There is no correct number. Google has suggested 70% unit, 20% integration and 10% end-to-end tests as a first guess, and says that the mix will differ for each team. Treat it as a check on the shape, not as a target. A team that writes unit tests only to reach 70% gains nothing.</p>
+<p>These questions say more than a percentage:</p>
+<ul>
+<li>Do the tests that run on every change finish while you still remember the change? Ten minutes is a good limit.</li>
+<li>When a test fails, can you name the cause without starting the debugger?</li>
+<li>When an end-to-end test finds a bug, could a smaller test have found it?</li>
+</ul>
+<h2>Choose the level for a test</h2>
+<p>Ask what is the smallest test that would fail if this broke.</p>
+{{diagram:choose-a-level}}
+<p>Here is the <a href="/practice/shop">practice shop</a>, split by level:</p>
+<div class="scroll"><table><thead><tr><th>What could go wrong</th><th>Level</th><th>Why there</th></tr></thead><tbody>
+<tr><td>Tax is rounded the wrong way</td><td>Unit</td><td>It is one calculation with many inputs.</td></tr>
+<tr><td>A cart accepts a quantity of minus one</td><td>API</td><td>The server has to refuse it, whatever the page does.</td></tr>
+<tr><td>An order isn’t saved</td><td>API or integration</td><td>You need the real storage, but not a browser.</td></tr>
+<tr><td>The total on the page isn’t the total of the cart</td><td>End-to-end</td><td>Only the page shows it. One test is enough.</td></tr>
+<tr><td>A customer can’t get from product to receipt</td><td>End-to-end</td><td>It is the journey that earns the money.</td></tr>
+<tr><td>The new layout is confusing</td><td>By hand</td><td>It needs a person’s opinion.</td></tr>
+</tbody></table></div>
+<h2>What it looks like in code</h2>
+<p>Business rules at the API level. No browser starts, so checking ten more bad inputs costs almost nothing:</p>
+{{code:api-test}}
+<p>One browser test for what only the page can show. It fills the cart through the API, so it is only about the total:</p>
+{{code:setup-data}}
+<p>Unit tests are missing here because they live beside the product’s own code, in the same language. Lessons <a href="/learn/test-the-api">Test the API</a> and <a href="/learn/test-data">Give each test its own data</a> explain both examples.</p>
+<h2>When each level runs</h2>
+<p>The pyramid also gives the order in a pipeline. Cheap tests go first and stop the run when they fail. <a href="/learn/run-tests-in-a-pipeline">Run tests in a pipeline</a> has files you can copy.</p>
+{{diagram:when-tests-run}}
+<h2>Shapes that hurt</h2>
+<p>Nobody plans these. They grow when tests are added wherever it is easiest that day.</p>
+{{diagram:ice-cream-cone}}
+<p>The <strong>ice cream cone</strong> appears when testing starts after the code is finished and only the screen is left to test. Runs take hours, tests fail at random, and people stop believing them.</p>
+{{diagram:hourglass}}
+<p>The <strong>hourglass</strong> appears when developers write unit tests, testers write browser tests, and nobody owns the middle.</p>
+<h2>Repair a suite that is upside down</h2>
+<ol>
+<li><strong>Count.</strong> Write down how many tests you have at each level, how long each level takes and how often it fails without a bug.</li>
+<li><strong>Stop the growth.</strong> Agree that a new end-to-end test needs a reason why a lower one won’t do.</li>
+<li><strong>Start with the worst.</strong> Take the slowest and the <a href="/glossary#flaky-test">flakiest</a> end-to-end tests, and list what each one really checks.</li>
+<li><strong>Push the checks down.</strong> Move each rule to an API or unit test. Keep one journey through the page.</li>
+<li><strong>Then delete.</strong> Remove the old test once the lower ones have failed for the right reason. Break the product on purpose to see that.</li>
+<li><strong>Repeat with each bug.</strong> When a bug gets through, add the lowest test that would have caught it.</li>
+</ol>
+<h2>When another shape is right</h2>
+<p>The pyramid assumes that small tests are cheap and that the risk is in the logic. That isn’t true everywhere.</p>
+<ul>
+<li><strong>Testing trophy.</strong> Kent C. Dodds puts static analysis at the bottom and gives integration tests the most weight. It suits web front ends, where most bugs are between components.</li>
+<li><strong>Testing honeycomb.</strong> Spotify described it for microservices: mostly integration tests of one service through its API, and few tests of its inner details.</li>
+<li><strong>Little code of your own.</strong> A site built from ready-made parts has few rules to unit test. API and browser tests then carry more.</li>
+</ul>
+<p>All of them agree on one thing: keep the tests that need the whole system few.</p>
+<h2>Common mistakes</h2>
+<ul>
+<li><strong>Testing the same rule at every level.</strong> One change then breaks three tests. Test it once, low down.</li>
+<li><strong>Replacing everything with mocks.</strong> The unit tests pass while the real parts don’t fit together. Keep some tests with the real database and the real API.</li>
+<li><strong>No end-to-end tests at all.</strong> A few <a href="/glossary#smoke-test">smoke tests</a> catch wrong settings and broken deployments, which nothing below can see.</li>
+<li><strong>Arguing about names.</strong> Whether a test is “integration” matters less than whether it is fast, reliable and clear when it fails.</li>
+</ul>
+<p>Next: <a href="/shift-left-testing">shift-left testing</a> is about when to test. The pyramid is about where.</p>

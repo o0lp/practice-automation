@@ -1,0 +1,11 @@
+%% alt: A loop. Shift left covers planning, coding and merging before the release. Shift right covers a small release, watching it in production and learning from it. What is learned becomes a new test, and the loop starts again.
+%% caption: Left and right work together. What production teaches becomes the next early test.
+flowchart TD
+  subgraph L["Shift left: before the release"]
+    P["Agree on examples"] --> C["Code with tests"] --> M["Check each merge"]
+  end
+  subgraph Q["Shift right: after the release"]
+    S["Release to a few"] --> W["Watch errors<br/>and speed"] --> K["Learn"]
+  end
+  L -->|"Release"| Q
+  Q -->|"Add a test"| L

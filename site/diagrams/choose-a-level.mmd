@@ -1,0 +1,15 @@
+%% alt: A decision chart. If one piece of code can show the problem, write a unit test. If not, and a request to the API or a real database can show it, write an API or integration test. If not, and it is a journey that must not break, write an end-to-end test. Otherwise, explore it by hand.
+%% caption: Start at the top, and stop at the first yes.
+flowchart TD
+  A{{"Can one piece of code<br/>show the problem?"}} -->|Yes| U["Unit test"]
+  A -->|No| B{{"Can a request or a<br/>real database show it?"}}
+  B -->|Yes| I["API or<br/>integration test"]
+  B -->|No| C{{"Is it a journey that<br/>must not break?"}}
+  C -->|Yes| E["End-to-end test"]
+  C -->|No| M["Explore it<br/>by hand"]
+  classDef top fill:#fbe9e6,stroke:#a92a1d
+  classDef middle fill:#fff1cc,stroke:#8a6500
+  classDef base fill:#dff1ec,stroke:#0c6b58
+  class U base
+  class I middle
+  class E top

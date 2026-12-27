@@ -95,7 +95,7 @@ internal static class Coverage
     }
 
     private static IEnumerable<CoverageItem> Pages(JsonElement catalog, HashSet<string> facts) =>
-        catalog.GetProperty("pages").EnumerateArray().Concat(catalog.GetProperty("lessons").EnumerateArray()).Select(page => Text(page, "path")).Concat(SitePages)
+        catalog.GetProperty("pages").EnumerateArray().Concat(catalog.GetProperty("lessons").EnumerateArray()).Concat(catalog.GetProperty("reference").EnumerateArray()).Select(page => Text(page, "path")).Concat(SitePages)
             .Select(path => new CoverageItem("Pages", path, facts.Contains($"page {path}")));
 
     private static IEnumerable<(string Call, string Tag, string[] Statuses)> Operations(JsonElement openApi) =>
