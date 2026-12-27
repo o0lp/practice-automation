@@ -109,7 +109,7 @@ ${items.map((item, index) => `<li data-testid="${id}"><input type="checkbox" dat
 
 const practicePage = (page) => layout({
   ...page,
-  searchTitle: `${page.title}: test automation practice`,
+  searchTitle: `${page.title}: test automation practice | Practice Automation`,
   description: `${page.summary} A free page to practise test automation with Selenium, Playwright, Cypress or any other tool.`,
   data: breadcrumbs(['Practice pages', '/'], [page.title, page.path]),
   scripts: page.script ? [`/practice/${page.slug}.js`] : [],
@@ -177,7 +177,7 @@ function lessonPage(lesson, index) {
   const [before, after] = [lessons[index - 1], lessons[index + 1]];
   return layout({
     ...lesson,
-    searchTitle: `${lesson.title}: test automation course`,
+    searchTitle: `${lesson.title}: test automation course | Practice Automation`,
     description: `${lesson.summary} A free lesson with code in ${languages}.`,
     data: breadcrumbs(['Learn', '/learn'], [lesson.title, lesson.path]),
     scripts: ['/assets/learn.js', ...(lesson.script ? [`/learn/${lesson.slug}.js`] : [])],

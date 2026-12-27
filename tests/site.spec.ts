@@ -142,6 +142,7 @@ test('search engines get a sitemap, and a title, description and address for eac
     expect(html, address).not.toContain('content="noindex"');
     const [title, description] = [read(/<title>(.*?)<\/title>/), read(/<meta name="description" content="(.*?)">/)];
     expect(title.length, address).toBeGreaterThan(20);
+    expect(title, address).toContain('Practice Automation');
     expect(description.length, address).toBeGreaterThan(80);
     expect(title + description, address).not.toContain('{{');
     titles.add(title);
@@ -149,6 +150,9 @@ test('search engines get a sitemap, and a title, description and address for eac
     const data = read(/<script type="application\/ld\+json">(.*?)<\/script>/);
     if (data) expect(JSON.parse(data)['@context'], address).toBe('https://schema.org');
   }
+  // People's tests check titles, so each still starts with the name of its page.
+  const { pages, lessons: course } = await (await request.get('/catalog.json')).json();
+  for (const { title } of [...pages, ...course, { title: 'Learn' }, { title: 'Guide' }, { title: 'API' }]) expect([...titles].some((full) => full.startsWith(title)), title).toBe(true);
   expect(titles.size).toBe(addresses.length);
   expect(descriptions.size).toBe(addresses.length);
 });
