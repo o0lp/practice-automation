@@ -29,12 +29,14 @@ public sealed class SiteTests : BrowserTest
     [TestCase("quality")]
     [TestCase("apps")]
     [TestCase("learn")]
+    [TestCase("reference")]
     [TestCase("site")]
     public async Task Pages_keep_their_test_ids_controls_and_links(string group)
     {
         IEnumerable<SitePage> pages = group switch
         {
             "learn" => await Site.LessonsAsync(),
+            "reference" => await Site.ReferenceAsync(),
             "site" => new[] { "/", "/learn", "/guide", "/api-docs" }.Select(path => new SitePage(path, "", path, "site", [])),
             _ => (await Site.PagesAsync()).Where(page => page.Category == group),
         };
@@ -115,6 +117,8 @@ public sealed class SiteTests : BrowserTest
         await Expect(Get("scenario-done").First).Not.ToBeCheckedAsync();
         await Expect(Get("github-sponsors")).ToHaveAttributeAsync("href", "https://github.com/sponsors/o0lp");
         await Expect(Get("buy-me-a-coffee")).ToHaveAttributeAsync("href", new System.Text.RegularExpressions.Regex("^https://buymeacoffee.com/"));
+        await Expect(Get("contact-link")).ToHaveAttributeAsync("href", "https://o0lp.com/contact?about=practice-automation");
+        await Expect(Get("legal-link")).ToHaveAttributeAsync("href", "https://o0lp.com/legal#practice-automation");
     }
 
     [Test]

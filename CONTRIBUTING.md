@@ -12,7 +12,7 @@ Set `BASE_URL` to run the tests against a deployed copy. Set `CHROMIUM_PATH` to 
 
 The [smoke and regression suites](automation/README.md) are a separate .NET project.
 
-Planned work is in the [backlog](docs/backlog.md).
+Planned work is in the [backlog](docs/BACKLOG.md).
 
 ## Add a page
 
@@ -45,6 +45,14 @@ To run one, start the site and use its folder name:
 ```shell
 node scripts/run-example.mjs playwright-python
 ```
+
+## Add a glossary term, a reference page or a diagram
+
+- **A term** goes in its topic in `site/reference/glossary.json`. It needs an `id`, `term`, `what`, `when`, `how` and `see`. `also` lists other names, and `try` links to pages: an address of a practice page or lesson is enough, and anything else is `["Name", "/address"]`. The build fails on a link to a term or page that doesn’t exist. The `id` is the term’s address, so never change it. Update the number of terms in the README.
+- **A page** is `site/reference/<slug>.html`, and its address is `/<slug>`. Its JSON comment needs a `title`, `order` and `summary`, and `sources` for facts from elsewhere. It can use `{{code:name}}` like a lesson. The build adds the contents list and the ids of the headings.
+- **A diagram** is `site/diagrams/<name>.mmd`, in [Mermaid](https://mermaid.js.org). It starts with two comments: `%% alt:` describes it for people who can’t see it, and `%% caption:` is the text below it. Show it with `{{diagram:name}}`. The build draws it.
+
+These pages can show ads, so don’t put exercises on them. The automated tests find a new page by themselves.
 
 ## Add a language or a tool
 

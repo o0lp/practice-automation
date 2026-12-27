@@ -22,6 +22,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 - Define API routes only with `route()` in `src/routes/`. `/openapi.json` is generated from those definitions. Never write it by hand.
 - Every element needs a `data-testid`, also in scripts. A test fails without one.
 - Lessons are in `site/learn/`. Their code comes from `examples/` by its `lesson:name` markers. Never paste code into a lesson. Change an example in every language at once, and run it.
+- The ids of glossary terms and of headings in `site/reference/` are addresses that people link to. Don’t rename or remove one.
 - `automation/` covers every page, suggested test, control and documented API reply, and CI fails when one has no passing test. When you add or reword one, update its test there. Read [automation/README.md](automation/README.md) first. Never lower or work around that check, and never mark something as covered that a test doesn’t check.
 - Suggested locators from `site/assets/inspect.js` must match exactly one element. `tests/learn.spec.ts` checks them.
 - The branch rules on `main` require the CI job names `Build & test (ubuntu-latest)`, `Build & test (windows-latest)` and `Pack & validate`. Renaming a job blocks every pull request.
@@ -36,9 +37,16 @@ Never run `npm run deploy` unless you were asked to deploy.
 - Passwords and keys in the source are published on purpose and protect nothing. Never add a real one.
 - Never store or show anything a visitor uploads, and never accept real card numbers.
 
+## Backlog
+
+Planned work is in [docs/BACKLOG.md](docs/BACKLOG.md), in the format of the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/docs/backlog-standard.md).
+
+- When asked what to do next, use its suggested order. A direct request from the owner comes first.
+- When asked for new work, look for it there first. If an item covers it, tell the owner which one. If not, add it with acceptance criteria before you build it.
+- Update the item in the same pull request. Tick it only when its acceptance criteria were checked, not when the code is written. Add follow-up work that you find but don't do.
+
 ## Every pull request
 
-- Look in [docs/backlog.md](docs/backlog.md) for planned work. Delete an item when your change finishes it, and add follow-up work you find but don’t do.
 - Add or change tests for what you changed.
 - Check the README, `CONTRIBUTING.md`, `docs/`, `site/guide.html` and this file against your change, and correct anything it makes wrong. Page and route counts are in the README.
 - In the description, say what you checked and updated in the documentation, or why nothing needed it.

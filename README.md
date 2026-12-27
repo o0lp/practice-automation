@@ -10,6 +10,7 @@
 Learn test automation and practise it: a course, a website and an API, for any tool that drives a browser or sends a request.
 
 - **A course in 12 lessons**, from an empty folder to full regression in a pipeline: planning, locators, waiting, page objects, test data, API tests, best practices and bug reports. The code comes in C#, Java, Python, TypeScript and JavaScript, for Playwright, Selenium and Cypress.
+- **[Testing explained](https://practice-automation.o0lp.com/glossary)**: a glossary of 80 terms with when and how to use each, and pages about the testing pyramid and shift-left testing, with diagrams.
 - **An inspector on every page.** Point at an element to see its test id, role and name, and copy a locator for your language.
 - **60 web pages**, from text inputs and iframes to a whole shop, bank and hotel. Each one suggests what to test.
 - **88 API routes**: REST with paging and ETags, sign-in with tokens and one-time codes, GraphQL, SOAP, WebSocket, server-sent events, files, webhooks, rate limits and failures on demand.
@@ -49,12 +50,12 @@ These repositories pair well with it: [Softly.Automation](https://github.com/o0l
 - [Writing tests against the site](docs/writing-tests.md): sandboxes, users, locators and waiting.
 - [How it is built](docs/architecture.md): the parts and why they are the way they are.
 - [Deployment](docs/deployment.md): publishing to Cloudflare.
-- [Backlog](docs/backlog.md): what we plan to do next.
+- [Backlog](docs/BACKLOG.md): what we plan to do next.
 - [Contributing](CONTRIBUTING.md): adding a page or an API route.
 - [Smoke and regression suites](automation/README.md): the whole site covered with Softly.Automation, and how that is measured.
 - [Example projects](examples/README.md): the code from the course, ready to run.
 
-On the site, [`/learn`](https://practice-automation.o0lp.com/learn) is the course, [`/guide`](https://practice-automation.o0lp.com/guide) is the short version for visitors and [`/api-docs`](https://practice-automation.o0lp.com/api-docs) lists every route.
+On the site, [`/learn`](https://practice-automation.o0lp.com/learn) is the course, [`/glossary`](https://practice-automation.o0lp.com/glossary) explains testing terms, [`/guide`](https://practice-automation.o0lp.com/guide) is the short version for visitors and [`/api-docs`](https://practice-automation.o0lp.com/api-docs) lists every route.
 
 ## License
 

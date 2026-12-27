@@ -1,0 +1,13 @@
+%% alt: A pyramid of three layers. Many unit tests form the wide base, fewer API and integration tests sit in the middle, and a few end-to-end tests form the narrow top.
+%% caption: The testing pyramid. A wider layer means more tests.
+block
+  columns 6
+  space:2 e2e["End-to-end: few"]:2 space:2
+  space api["API and integration: some"]:4 space
+  unit["Unit: many"]:6
+  classDef top fill:#fbe9e6,stroke:#a92a1d
+  classDef middle fill:#fff1cc,stroke:#8a6500
+  classDef base fill:#dff1ec,stroke:#0c6b58
+  class e2e top
+  class api middle
+  class unit base

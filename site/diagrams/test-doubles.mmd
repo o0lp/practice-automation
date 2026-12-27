@@ -1,0 +1,10 @@
+%% alt: A decision chart for test doubles. If the real thing is fast and reliable, use the real thing. If not, and the test only needs an answer from it, use a stub. If the test must prove that a call was made, use a mock or a spy. If the test needs it to behave, for example to save and read back, use a fake.
+%% caption: Which stand-in to use.
+flowchart TD
+  A{{"Is the real thing fast<br/>and reliable?"}} -->|Yes| R["Use the real thing"]
+  A -->|No| B{{"What does the<br/>test need from it?"}}
+  B -->|"An answer"| S["Stub"]
+  B -->|"Proof of a call"| M["Mock or spy"]
+  B -->|"Working behaviour"| F["Fake"]
+  classDef check fill:#fff1cc,stroke:#8a6500
+  class R,S,M,F check

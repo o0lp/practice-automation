@@ -1,0 +1,10 @@
+%% alt: The states of a bug. A new bug is triaged and is either accepted or closed as not a bug, a duplicate or not worth fixing. An accepted bug is fixed and then tested again. If the test passes it is closed, and if it fails it goes back to be fixed.
+%% caption: The life of a bug report. Teams name the steps differently.
+stateDiagram-v2
+  [*] --> New
+  New --> Accepted: Triage
+  New --> Closed: Won't fix, duplicate
+  Accepted --> Fixed: Fix
+  Fixed --> Closed: Confirmed
+  Fixed --> Accepted: Still broken
+  Closed --> [*]

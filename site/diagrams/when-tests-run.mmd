@@ -1,0 +1,18 @@
+%% alt: The order of tests in a pipeline. Each push runs unit tests, then API and integration tests, then end-to-end smoke tests, and then the change can be released. Any failure sends the change back to the developer. The full regression suite runs every night.
+%% caption: Fast tests run first, so most mistakes come back within minutes.
+flowchart TD
+  P["Push a change"] --> U["Unit tests"]
+  U -->|Pass| I["API and integration tests"]
+  I -->|Pass| S["End-to-end smoke tests"]
+  S -->|Pass| R["Ready to release"]
+  U -->|Fail| F["Fix it"]
+  I -->|Fail| F
+  S -->|Fail| F
+  F --> P
+  N["Every night"] --> G["Full regression"]
+  classDef top fill:#fbe9e6,stroke:#a92a1d
+  classDef middle fill:#fff1cc,stroke:#8a6500
+  classDef base fill:#dff1ec,stroke:#0c6b58
+  class U base
+  class I middle
+  class S,G top

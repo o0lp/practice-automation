@@ -6,6 +6,8 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | --- | --- |
 | `site/pages` | One HTML file for each practice page, with an optional script of the same name |
 | `site/learn` | One HTML file for each lesson in the course |
+| `site/reference` | The glossary, and pages that explain testing |
+| `site/diagrams` | Mermaid diagrams for those pages |
 | `examples` | A test project for each language and tool, which the lessons quote |
 | `site/frames` | Pages shown inside iframes and pop-up windows |
 | `site/assets` | The shared stylesheet, helpers and icon |
@@ -31,9 +33,11 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 
 **Lessons quote code that runs.** The build copies marked parts of `examples/` into the lessons, and CI runs every project in it. The install and test commands in the pipelines are the same ones that CI runs. CI does not run the generated Azure, GitLab and Jenkins files themselves.
 
+**Diagrams are drawn in the build.** Mermaid turns `site/diagrams` into SVG in Node, so visitors download no script for it and the pages work without one. The colours are CSS properties, so one drawing fits both themes.
+
 **Two sets of tests.** `tests/` checks what only this repository knows, such as the build, the lessons’ code and the markup. `automation/` uses the site as a visitor’s test suite would, from the outside and on any copy of it. It compares what its passing tests did with `/catalog.json` and `/openapi.json`, so a page or route can’t be added without a test.
 
-**Ads only where people read.** The course page, the guide and the lessons without exercises can show ads. The home page, practice pages, the API page and lessons with exercises never do, because bot traffic on ads breaks Google’s rules. `site/assets/visitors.js` replaces `analytics.js` on pages with ads. It loads the [shared script](https://github.com/o0lp/o0lp-site/blob/main/docs/google.md) of all o0lp.com sites, which counts visits, loads ads and asks visitors in Europe first. Like `analytics.js`, it does nothing in an automated browser or at another address. The build gives these pages a wider content security policy.
+**Ads only where people read.** The course page, the guide, the reference pages and the lessons without exercises can show ads. The home page, practice pages, the API page and lessons with exercises never do, because bot traffic on ads breaks Google’s rules. `site/assets/visitors.js` replaces `analytics.js` on pages with ads. It loads the [shared script](https://github.com/o0lp/o0lp-site/blob/main/docs/google.md) of all o0lp.com sites, which counts visits, loads ads and asks visitors in Europe first. Like `analytics.js`, it does nothing in an automated browser or at another address. The build gives these pages a wider content security policy.
 
 **Progress stays in the browser.** Ticked tasks, finished lessons and bug report drafts are in local storage. Nothing is sent to the server.
 

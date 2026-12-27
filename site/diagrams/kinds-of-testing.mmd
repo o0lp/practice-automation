@@ -1,0 +1,13 @@
+%% alt: Four questions that describe any test. How much does it run: unit, integration or end-to-end. Why does it run now: smoke, sanity, confirmation or regression. What does it judge: function, speed, security or accessibility. Who runs it: a machine or a person.
+%% caption: Every test has an answer to each question, so one test can carry several of these names.
+flowchart LR
+  T["A test"] --> A["How much does it run?"]
+  T --> B["Why now?"]
+  T --> C["What does it judge?"]
+  T --> D["Who runs it?"]
+  A --> A1["Unit, integration,<br/>end-to-end"]
+  B --> B1["Smoke, sanity,<br/>confirmation, regression"]
+  C --> C1["Function, speed,<br/>security, accessibility"]
+  D --> D1["A machine,<br/>or a person exploring"]
+  classDef check fill:#fff1cc,stroke:#8a6500
+  class A1,B1,C1,D1 check

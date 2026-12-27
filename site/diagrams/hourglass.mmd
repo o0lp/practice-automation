@@ -1,0 +1,13 @@
+%% alt: An hourglass. Many end-to-end tests at the top and many unit tests at the bottom, with very few API and integration tests between them.
+%% caption: The hourglass: the parts work, but nobody checks cheaply that they fit together.
+block
+  columns 6
+  e2e["End-to-end: many"]:6
+  space:2 api["API: few"]:2 space:2
+  unit["Unit: many"]:6
+  classDef top fill:#fbe9e6,stroke:#a92a1d
+  classDef middle fill:#fff1cc,stroke:#8a6500
+  classDef base fill:#dff1ec,stroke:#0c6b58
+  class e2e top
+  class api middle
+  class unit base
