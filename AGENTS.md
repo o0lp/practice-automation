@@ -37,9 +37,16 @@ Never run `npm run deploy` unless you were asked to deploy.
 - Passwords and keys in the source are published on purpose and protect nothing. Never add a real one.
 - Never store or show anything a visitor uploads, and never accept real card numbers.
 
+## Backlog
+
+Planned work is in [docs/BACKLOG.md](docs/BACKLOG.md), in the format of the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/docs/backlog-standard.md).
+
+- When asked what to do next, use its suggested order. A direct request from the owner comes first.
+- When asked for new work, look for it there first. If an item covers it, tell the owner which one. If not, add it with acceptance criteria before you build it.
+- Update the item in the same pull request. Tick it only when its acceptance criteria were checked, not when the code is written. Add follow-up work that you find but don't do.
+
 ## Every pull request
 
-- Look in [docs/backlog.md](docs/backlog.md) for planned work. Delete an item when your change finishes it, and add follow-up work you find but don’t do.
 - Add or change tests for what you changed.
 - Check the README, `CONTRIBUTING.md`, `docs/`, `site/guide.html` and this file against your change, and correct anything it makes wrong. Page and route counts are in the README.
 - In the description, say what you checked and updated in the documentation, or why nothing needed it.
