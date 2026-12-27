@@ -112,12 +112,13 @@ for (const [name, paths] of Object.entries({
   });
 }
 
-test('every page links to both ways to support the site and to its disclaimer', async ({ page, visit }) => {
+test('every page links to both ways to support the site, its disclaimer and the privacy policy', async ({ page, visit }) => {
   await visit('buttons');
   await expect(page.getByTestId('github-sponsors')).toHaveAttribute('href', 'https://github.com/sponsors/o0lp');
   await expect(page.getByTestId('buy-me-a-coffee')).toHaveAttribute('href', 'https://buymeacoffee.com/greggismonb');
   await expect(page.getByTestId('contact-link')).toHaveAttribute('href', 'https://o0lp.com/contact?about=practice-automation');
   await expect(page.getByTestId('legal-link')).toHaveAttribute('href', 'https://o0lp.com/legal#practice-automation');
+  await expect(page.getByTestId('privacy-link')).toHaveAttribute('href', 'https://o0lp.com/privacy');
 });
 
 test('pages ask the network not to add anything to them', async ({ request }) => {
@@ -201,6 +202,30 @@ test.describe('analytics', () => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
     await context.addCookies([{ name: 'o0lp_privacy', value: 'denied', domain: '.o0lp.com', path: '/' }]);
     expect(await open(page, baseURL!, '/')).toEqual([]);
+  });
+
+  test('a visitor can refuse on a page without ads, and change that later', async ({ page, baseURL, context }) => {
+    await open(page, baseURL!, '/practice/buttons');
+    await expect(page.getByTestId('privacy-choices')).toHaveCount(0);
+
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const requests = await open(page, baseURL!, '/practice/buttons');
+    expect(requests).toHaveLength(1);
+    await context.addCookies([
+      { name: '_ga', value: '1', domain: '.o0lp.com', path: '/' },
+      { name: '_ga_E60BNN29BN', value: '1', domain: '.practice-automation.o0lp.com', path: '/' },
+    ]);
+    const answer = async (id: string, value: string) => {
+      await page.getByTestId('privacy-choices').click();
+      await Promise.all([page.waitForEvent('load'), page.getByTestId(id).click()]);
+      await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+      const cookies = (await context.cookies(site)).filter(({ name }) => /^(_ga|o0lp_privacy)/.test(name));
+      expect(cookies.map(({ name, value, domain }) => `${name}=${value} ${domain}`)).toEqual([`o0lp_privacy=${value} .o0lp.com`]);
+    };
+    await answer('privacy-denied', 'denied');
+    expect(requests, 'after refusing').toHaveLength(1);
+    await answer('privacy-granted', 'granted');
+    expect(requests, 'after agreeing').toHaveLength(2);
   });
 
   test('ads are only on pages that people read', async ({ request }) => {
