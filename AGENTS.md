@@ -42,3 +42,4 @@ Never run `npm run deploy` unless you were asked to deploy.
 - Add or change tests for what you changed.
 - Check the README, `CONTRIBUTING.md`, `docs/`, `site/guide.html` and this file against your change, and correct anything it makes wrong. Page and route counts are in the README.
 - In the description, say what you checked and updated in the documentation, or why nothing needed it.
+- o0lp.com also describes this site, in [o0lp/o0lp-site](https://github.com/o0lp/o0lp-site). When a change makes that wrong, such as a new language in the course, open a pull request there too and link the two. Follow [its guide](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
