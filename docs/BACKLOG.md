@@ -21,6 +21,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 - [ ] **Keep example versions together (Examples).** Dependabot doesn’t watch the package versions in `examples/` or the container images in `examples/examples.json`. Acceptance criteria: an outdated version is reported without somebody looking for it, and a package is never updated without its image.
 - [ ] **Use `CoverageEvidence` in the test suites (Automation).** It replaces the classes of our own in `automation/`. It waits for [Softly.Automation 0.6.0](https://github.com/o0lp/automation-framework/blob/main/docs/BACKLOG.md). Acceptance criteria: those classes are gone; anything without a passing test still fails the run.
+- [ ] **An icon and a readable name in Google's results (Site).** Asked for by the owner on 2026-12-28, after Google showed a blank globe and the address twice. Built: a PNG icon, because Google shows no SVG. The name was in the data for search engines already. Google takes days to weeks to show a change. Acceptance criteria: the suites pass on the live site, and Google's results show the icon and the name.
 
 ## Suggested order
 
