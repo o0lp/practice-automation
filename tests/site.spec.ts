@@ -162,6 +162,17 @@ test('search engines get a sitemap, and a title, description and address for eac
   expect(descriptions.size).toBe(addresses.length);
 });
 
+test('Google gets an icon that it can show, and the name of the site', async ({ request }) => {
+  // Google reads no SVG icons, and showed a blank globe instead for another o0lp site on 2026-12-28.
+  const html = await (await request.get('/')).text();
+  expect([...html.matchAll(/<link rel="icon" href="(.*?)"/g)].map(([, href]) => href)).toEqual(['/assets/icon-192.png']);
+  const icon = await request.get('/assets/icon-192.png');
+  expect(icon.headers()['content-type']).toBe('image/png');
+  const bytes = await icon.body();
+  expect([bytes.readInt32BE(16), bytes.readInt32BE(20)]).toEqual([192, 192]);
+  expect(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!)).toMatchObject({ '@type': 'WebSite', name: 'Practice Automation', url: 'https://practice-automation.o0lp.com/' });
+});
+
 test('link previews have a picture, and parts of pages stay out of search results', async ({ request }) => {
   const image = await request.get('/assets/share.png');
   expect(image.headers()['content-type']).toBe('image/png');
