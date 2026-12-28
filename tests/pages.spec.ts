@@ -462,8 +462,9 @@ test.describe('dialogs and windows', () => {
 
   test('pop-ups can be dismissed and remembered', async ({ page, visit }) => {
     await visit('popups?offer=always');
-    await page.getByTestId('accept-cookies').click();
+    // The offer opens within two seconds and covers the cookie notice, so it has to go first.
     await page.getByTestId('close-offer').click();
+    await page.getByTestId('accept-cookies').click();
     await page.getByTestId('main-action').click();
     await expect(page.getByTestId('main-result')).toHaveText('Nothing stood in your way.');
     await visit('popups?offer=never');
