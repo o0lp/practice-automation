@@ -89,7 +89,7 @@ const layout = ({ title, summary, path, main, ads = false, scripts = [], searchT
 <title>${escape(searchTitle)}</title>
 <meta name="description" content="${escape(description)}">
 ${path === '/404' ? '<meta name="robots" content="noindex">' : searchTags({ searchTitle, description, path, data })}
-<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/theme.js"></script>
 </head>
