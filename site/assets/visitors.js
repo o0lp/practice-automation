@@ -7,7 +7,6 @@ if (location.hostname === 'practice-automation.o0lp.com' && !navigator.webdriver
     parent.append(element);
   };
   const links = document.querySelector('[data-testid="support-links"]');
-  add(links, 'a', { href: 'https://o0lp.com/privacy', textContent: 'Privacy policy' }, { testid: 'privacy-link' });
   add(links, 'button', { type: 'button', className: 'quiet', textContent: 'Privacy choices' }, { testid: 'privacy-choices', privacyChoices: '' });
   // The shared script of all o0lp.com sites, from https://github.com/o0lp/o0lp-site. It asks visitors in Europe first.
   // Sandbox ids and the made-up reset tokens would make every address look like a different page, so it leaves them out.

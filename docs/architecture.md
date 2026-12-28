@@ -27,7 +27,7 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 
 **One address for search engines.** `homepage` in `package.json` is the site’s public address. The build uses it for each page’s canonical link and link preview, and for `/sitemap.xml` and `/robots.txt`, so a copy at another address doesn’t compete with the real site in search results. `site/assets/share.png` is the picture in link previews.
 
-**Analytics for people only.** `site/assets/analytics.js` loads Google Analytics on the public address, but not in a browser that a test drives (`navigator.webdriver`). Visitors’ tests then see no requests to other sites, and robots don’t distort the numbers. No advertising features are on, and it sets no cookies where they need consent. `site/guide.html` tells visitors about it.
+**Analytics for people only.** `site/assets/analytics.js` loads Google Analytics on the public address, but not in a browser that a test drives (`navigator.webdriver`). Visitors’ tests then see no requests to other sites, and robots don’t distort the numbers. No advertising features are on, and it sets no cookies where they need consent. People also get a “Privacy choices” button in the footer, which saves the same answer as on the other o0lp.com sites. `site/guide.html` tells visitors about it.
 
 **No front-end framework.** Pages are plain HTML and small scripts, so what a visitor sees in the browser’s developer tools is what is in this repository.
 
@@ -44,6 +44,8 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 **One Durable Object for each sandbox.** A Durable Object is a small server with its own storage. Each sandbox gets one, so tests can’t see each other’s data. Its data is saved as one value, and only after a change, which keeps writes low. An alarm deletes it later.
 
 **Slow routes stay out of the Durable Object.** Delays, streams and WebSockets hold no data and run in the Worker. Waiting there costs nothing, but waiting in a Durable Object counts towards its daily limit.
+
+**One address can’t use up the limits.** The Worker counts API requests per visitor and minute before a sandbox is asked. See [Cost](deployment.md#cost).
 
 **Nothing that visitors send is published.** Uploads are described and thrown away. API replies carry a content security policy that stops them running as pages. The shop accepts only two made-up card numbers.
 
