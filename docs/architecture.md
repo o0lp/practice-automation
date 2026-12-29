@@ -10,7 +10,7 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | `site/diagrams` | Mermaid diagrams for those pages |
 | `examples` | A test project for each language and tool, which the lessons quote |
 | `site/frames` | Pages shown inside iframes and pop-up windows |
-| `site/assets` | The shared stylesheet, helpers and icon. Browsers and Google use `icon-192.png`, because Google shows no SVG icons. Draw it again when `icon.svg` changes. |
+| `site/assets` | The shared stylesheet, helpers and icon. `scripts/build.mjs` draws the same icon beside the name, in the colors of the theme. Browsers and Google use `icon-192.png`, because Google shows no SVG icons. Draw it again when `icon.svg` changes. |
 | `site/assets/inspect.js` | The element inspector |
 | `site/assets/visitors.js` | Ads and analytics for people, on the pages they read |
 | `site/assets/analytics.js` | Analytics on all other pages |

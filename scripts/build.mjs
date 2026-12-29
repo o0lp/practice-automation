@@ -96,7 +96,7 @@ ${path === '/404' ? '<meta name="robots" content="noindex">' : searchTags({ sear
 <body>
 <a class="skip" data-testid="skip-link" href="#main">Skip to content</a>
 <header class="top" data-testid="site-header">
-<a class="brand" data-testid="site-name" href="/"><img data-testid="site-logo" src="/assets/icon.svg" alt="" width="26" height="26">Practice Automation</a>
+<a class="brand" data-testid="site-name" href="/"><svg class="logo" data-testid="site-logo" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 9h11M8 16h6"/><path d="m12 22 4 4 9-12"/></svg>Practice Automation</a>
 <nav class="top-links" data-testid="site-links" aria-label="Site"><a data-testid="site-learn" href="/learn">Learn</a><a data-testid="site-glossary" href="/glossary">Glossary</a><a data-testid="site-pages" href="/">Pages</a><a data-testid="site-api" href="/api-docs">API</a><a data-testid="site-guide" href="/guide">Guide</a><a data-testid="site-github" href="https://github.com/o0lp/practice-automation">GitHub</a></nav>
 <button type="button" class="quiet" id="inspect-toggle" data-testid="inspect-toggle" aria-pressed="false">Inspect elements</button>
 <button type="button" class="quiet" id="theme-toggle" data-testid="theme-toggle">Dark theme</button>
