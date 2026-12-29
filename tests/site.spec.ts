@@ -85,9 +85,12 @@ test('the sandbox follows the address and can be reset', async ({ page, api, san
 
 test('the theme is remembered', async ({ page }) => {
   await page.goto('/');
+  const tile = page.getByTestId('site-logo').locator('rect');
+  await expect(tile).toHaveCSS('fill', 'rgb(12, 107, 88)');
   await page.getByRole('button', { name: 'Dark theme' }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(tile).toHaveCSS('fill', 'rgb(99, 205, 178)');
   const { violations } = await new AxeBuilder({ page }).withTags(['wcag2aa']).analyze();
   expect(violations.map(({ id }) => id)).toEqual([]);
 });
