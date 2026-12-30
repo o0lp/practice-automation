@@ -328,7 +328,7 @@ for (const [file, path] of [['home.html', '/'], ['learn.html', '/learn'], ['guid
   const { meta, body } = parse(file, await readFile(at(`site/${file}`), 'utf8'));
   const ads = path === '/learn' || path === '/guide';
   if (ads) adPages.push(path);
-  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, summary: fill(meta.summary), path, ads, main: withTestIds(fill(body)), data: DATA[path] }));
+  await writeFile(at(`dist/${path === '/' ? 'index' : path.slice(1)}.html`), layout({ ...meta, summary: fill(meta.summary), path, ads, scripts: path === '/' ? ['/assets/first-visit.js'] : [], main: withTestIds(fill(body)), data: DATA[path] }));
 }
 
 await mkdir(at('dist/vendor'), { recursive: true });

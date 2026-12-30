@@ -263,6 +263,44 @@ for (const [site, domain] of [['https://testersplayground.com', 'testersplaygrou
     else await expect(link).toHaveCount(0);
   });
 
+  test('people are offered a tour once, on the start page only', async ({ page, baseURL }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const question = page.getByTestId('tour-question');
+    for (const path of ['/practice/buttons', '/learn', '/guide']) {
+      await open(page, baseURL!, path);
+      await page.waitForTimeout(900);
+      await expect(question, path).toHaveCount(0);
+    }
+    await open(page, baseURL!, '/');
+    await expect(question).toContainText('4 short steps');
+    const scan = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect((await scan()).violations).toEqual([]);
+    await page.getByTestId('tour-yes').click();
+    for (const title of ['Learn step by step', 'Find something to practise', 'Test an API too', 'Get a locator']) {
+      await expect(page.getByTestId('tour-title')).toHaveText(title);
+      expect((await scan()).violations).toEqual([]);
+      expect(await page.evaluate(() => [...document.querySelectorAll('.tour, .tour *, .tour-spot')].filter((element) => !(element as HTMLElement).dataset.testid).map((element) => element.outerHTML))).toEqual([]);
+      await page.getByTestId(title === 'Get a locator' ? 'tour-done' : 'tour-next').click();
+    }
+    await open(page, baseURL!, '/');
+    await page.waitForTimeout(900);
+    await expect(question).toHaveCount(0);
+  });
+
+  // Cypress doesn't say that it drives the browser, but it opens a site inside its own page.
+  test('no test finds the offer of a tour in its way', async ({ page, baseURL }) => {
+    await open(page, baseURL!, '/');
+    await page.waitForTimeout(900);
+    await expect(page.getByTestId('tour-question')).toHaveCount(0);
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await open(page, baseURL!, '/practice/buttons');
+    await page.evaluate(() => { const frame = document.createElement('iframe'); frame.name = 'like-cypress'; frame.src = '/'; document.body.append(frame); });
+    const inside = page.frameLocator('iframe[name=like-cypress]');
+    await expect(inside.locator('html')).toHaveAttribute('data-ready', 'true');
+    await page.waitForTimeout(900);
+    await expect(inside.getByTestId('tour-question')).toHaveCount(0);
+  });
+
   test('pages with ads load the shared script for people, and nothing in automated browsers', async ({ page, baseURL }) => {
     const shared: string[] = [];
     await page.route('https://o0lp.com/**', (route) => { shared.push(route.request().url()); return route.fulfill({ contentType: 'text/javascript', body: '' }); });

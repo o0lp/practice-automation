@@ -25,6 +25,8 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 - [ ] **Use `CoverageEvidence` in the test suites (Automation).** It replaces the classes of our own in `automation/`. It waits for [Softly.Automation 0.6.0](https://github.com/o0lp/automation-framework/blob/main/docs/BACKLOG.md). Acceptance criteria: those classes are gone; anything without a passing test still fails the run.
 - [ ] **An icon and a readable name in Google's results (Site).** Asked for by the owner on 2026-12-28, after Google showed a blank globe and the address twice. Built: a PNG icon, because Google shows no SVG. The name was in the data for search engines already. Google takes days to weeks to show a change. Acceptance criteria: the suites pass on the live site, and Google's results show the icon and the name.
 
+- [ ] **A tour for first-time visitors (Site).** Asked for by the owner on 2026-12-30 for every site, who chose a small card. Built: four steps on the start page, offered once to people and never to a test, and “Take the tour” to see it again. Acceptance criteria: all suites pass on the live site; the owner saw it on a phone.
+
 ## Suggested order
 
 1. **Trust what exists:** the C# snippets, then Firefox and WebKit.

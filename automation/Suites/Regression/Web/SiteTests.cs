@@ -90,6 +90,29 @@ public sealed class SiteTests : BrowserTest
     }
 
     [Test]
+    public async Task The_tour_starts_when_somebody_asks_for_it()
+    {
+        await OpenAsync("/");
+        await Expect(Get("tour-question")).ToHaveCountAsync(0);
+        await ClickAsync("tour-start");
+        await ShowsAsync("tour-title", "Learn step by step");
+        await ClickAsync("tour-next");
+        await ClickAsync("tour-back");
+        await ShowsAsync("tour-count", "1 of 4");
+        await ClickAsync("tour-close");
+        await Expect(Get("tour")).ToHaveCountAsync(0);
+        await ClickAsync("tour-start");
+        for (var step = 1; step < 4; step++)
+        {
+            await ClickAsync("tour-next");
+        }
+
+        await ShowsAsync("tour-title", "Get a locator");
+        await ClickAsync("tour-done");
+        await Expect(Get("tour")).ToHaveCountAsync(0);
+    }
+
+    [Test]
     public async Task The_menu_theme_and_checklist_work_on_every_page()
     {
         await OpenAsync("buttons");
