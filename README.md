@@ -1,4 +1,4 @@
-# Practice Automation
+# Testers Playground
 
 [![CI](https://github.com/o0lp/practice-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/practice-automation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -7,7 +7,7 @@
 
 **[Open the site](https://testersplayground.com)**
 
-Its first address, practice-automation.o0lp.com, keeps working, so tests that use it need no change.
+It was called Practice Automation before. Its first address, practice-automation.o0lp.com, keeps working, so tests that use it need no change.
 
 Learn test automation and practise it: a course, a website and an API, for any tool that drives a browser or sends a request.
 

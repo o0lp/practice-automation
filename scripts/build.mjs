@@ -72,7 +72,7 @@ const languages = 'C#, Java, Python, TypeScript and JavaScript';
 
 /** What search engines and link previews read. `data` is a schema.org object. */
 function searchTags({ searchTitle, description, path, data }) {
-  const tags = { 'og:site_name': 'Practice Automation', 'og:type': 'website', 'og:title': searchTitle, 'og:description': description, 'og:url': SITE + path, 'og:image': `${SITE}/assets/share.png`, 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': 'Practice Automation: learn and practise test automation' };
+  const tags = { 'og:site_name': 'Testers Playground', 'og:type': 'website', 'og:title': searchTitle, 'og:description': description, 'og:url': SITE + path, 'og:image': `${SITE}/assets/share.png`, 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': 'Testers Playground: learn and practise test automation' };
   return `<link rel="canonical" href="${SITE}${path}">
 ${Object.entries(tags).map(([name, content]) => `<meta property="${name}" content="${escape(content)}">`).join('\n')}
 <meta name="twitter:card" content="summary_large_image">${path === '/' ? `\n<meta name="google-adsense-account" content="${ADSENSE}">` : ''}${data ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}</script>` : ''}`;
@@ -83,7 +83,7 @@ const breadcrumbs = (...steps) => ({ '@type': 'BreadcrumbList', itemListElement:
 // Pages with ads. visitors.js counts visits there too, because one question to visitors in Europe has to cover both.
 const adPages = [];
 
-const layout = ({ title, summary, path, main, ads = false, scripts = [], searchTitle = `${title} | Practice Automation`, description = summary, data }) => `<!doctype html>
+const layout = ({ title, summary, path, main, ads = false, scripts = [], searchTitle = `${title} | Testers Playground`, description = summary, data }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -98,7 +98,7 @@ ${path === '/404' ? '<meta name="robots" content="noindex">' : searchTags({ sear
 <body>
 <a class="skip" data-testid="skip-link" href="#main">Skip to content</a>
 <header class="top" data-testid="site-header">
-<a class="brand" data-testid="site-name" href="/"><svg class="logo" data-testid="site-logo" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 9h11M8 16h6"/><path d="m12 22 4 4 9-12"/></svg>Practice Automation</a>
+<a class="brand" data-testid="site-name" href="/"><svg class="logo" data-testid="site-logo" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M8 9h11M8 16h6"/><path d="m12 22 4 4 9-12"/></svg>Testers Playground</a>
 <nav class="top-links" data-testid="site-links" aria-label="Site"><a data-testid="site-learn" href="/learn">Learn</a><a data-testid="site-glossary" href="/glossary">Glossary</a><a data-testid="site-pages" href="/">Pages</a><a data-testid="site-api" href="/api-docs">API</a><a data-testid="site-guide" href="/guide">Guide</a><a data-testid="site-github" href="https://github.com/o0lp/practice-automation">GitHub</a></nav>
 <button type="button" class="quiet" id="inspect-toggle" data-testid="inspect-toggle" aria-pressed="false">Inspect elements</button>
 <button type="button" class="quiet" id="theme-toggle" data-testid="theme-toggle">Dark theme</button>
@@ -128,7 +128,7 @@ ${items.map((item, index) => `<li data-testid="${id}"><input type="checkbox" dat
 
 const practicePage = (page) => layout({
   ...page,
-  searchTitle: `${page.title}: test automation practice | Practice Automation`,
+  searchTitle: `${page.title}: test automation practice | Testers Playground`,
   description: `${page.summary} A free page to practise test automation with Selenium, Playwright, Cypress or any other tool.`,
   data: breadcrumbs(['Practice pages', '/'], [page.title, page.path]),
   scripts: page.script ? [`/practice/${page.slug}.js`] : [],
@@ -200,7 +200,7 @@ function lessonPage(lesson, index) {
   return layout({
     ...lesson,
     ads,
-    searchTitle: `${lesson.title}: test automation course | Practice Automation`,
+    searchTitle: `${lesson.title}: test automation course | Testers Playground`,
     description: `${lesson.summary} A free lesson with code in ${languages}.`,
     data: breadcrumbs(['Learn', '/learn'], [lesson.title, lesson.path]),
     scripts: ['/assets/learn.js', ...(lesson.script ? [`/learn/${lesson.slug}.js`] : [])],
@@ -319,8 +319,8 @@ for (const page of reference) await writeFile(at(`dist/${page.slug}.html`), awai
 
 const fill = (text) => text.replaceAll('{{lessons}}', lessonList).replaceAll('{{languages}}', variantOptions(Object.keys(examples))).replaceAll('{{lessonCount}}', String(lessons.length)).replaceAll('{{pages}}', homeList).replaceAll('{{pageCount}}', String(pages.length)).replaceAll('{{routeCount}}', String(allRoutes.length));
 const DATA = {
-  '/': { '@type': 'WebSite', name: 'Practice Automation', url: `${SITE}/` },
-  '/learn': { '@type': 'Course', name: 'Learn test automation', description: `From an empty folder to full regression in a pipeline, in ${lessons.length} lessons with code in ${languages}.`, url: `${SITE}/learn`, isAccessibleForFree: true, inLanguage: 'en', provider: { '@type': 'Organization', name: 'Practice Automation', url: `${SITE}/` } },
+  '/': { '@type': 'WebSite', name: 'Testers Playground', url: `${SITE}/` },
+  '/learn': { '@type': 'Course', name: 'Learn test automation', description: `From an empty folder to full regression in a pipeline, in ${lessons.length} lessons with code in ${languages}.`, url: `${SITE}/learn`, isAccessibleForFree: true, inLanguage: 'en', provider: { '@type': 'Organization', name: 'Testers Playground', url: `${SITE}/` } },
 };
 for (const [file, path] of [['home.html', '/'], ['learn.html', '/learn'], ['guide.html', '/guide'], ['api-docs.html', '/api-docs'], ['404.html', '/404']]) {
   const { meta, body } = parse(file, await readFile(at(`site/${file}`), 'utf8'));

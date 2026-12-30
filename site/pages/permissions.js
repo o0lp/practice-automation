@@ -17,7 +17,7 @@ on('notify', 'click', async () => {
   const answer = await Notification.requestPermission();
   if (answer === 'granted') {
     // Some mobile browsers only allow notifications from a service worker.
-    try { new Notification('Practice Automation', { body: 'It worked.' }); } catch { /* The permission is what matters here. */ }
+    try { new Notification('Testers Playground', { body: 'It worked.' }); } catch { /* The permission is what matters here. */ }
   }
   say('notify-result', `Permission: ${answer}`);
 });

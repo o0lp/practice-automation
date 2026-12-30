@@ -30,7 +30,7 @@ Planned work is in the [backlog](docs/BACKLOG.md).
 
 The navigation, home page, sitemap and `/catalog.json` pick the page up by themselves. So do the tests that check every page for errors, accessibility and phone width.
 
-The build writes the title and description that search engines show from `title` and `summary`, so make both say what the page is. Add `"searchTitle"` or `"description"` to the comment only when those don’t read well in search results. People’s tests check browser titles, so a title starts with the page’s own `title` and contains “Practice Automation”.
+The build writes the title and description that search engines show from `title` and `summary`, so make both say what the page is. Add `"searchTitle"` or `"description"` to the comment only when those don’t read well in search results. People’s tests check browser titles, so a title starts with the page’s own `title` and contains “Testers Playground”.
 
 ## Add a lesson
 

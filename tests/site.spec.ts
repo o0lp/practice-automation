@@ -150,7 +150,7 @@ test('search engines get a sitemap, and a title, description and address for eac
     expect(html, address).not.toContain('content="noindex"');
     const [title, description] = [read(/<title>(.*?)<\/title>/), read(/<meta name="description" content="(.*?)">/)];
     expect(title.length, address).toBeGreaterThan(20);
-    expect(title, address).toContain('Practice Automation');
+    expect(title, address).toContain('Testers Playground');
     expect(description.length, address).toBeGreaterThan(80);
     expect(title + description, address).not.toContain('{{');
     titles.add(title);
@@ -173,7 +173,7 @@ test('Google gets an icon that it can show, and the name of the site', async ({ 
   expect(icon.headers()['content-type']).toBe('image/png');
   const bytes = await icon.body();
   expect([bytes.readInt32BE(16), bytes.readInt32BE(20)]).toEqual([192, 192]);
-  expect(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!)).toMatchObject({ '@type': 'WebSite', name: 'Practice Automation', url: 'https://testersplayground.com/' });
+  expect(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!)).toMatchObject({ '@type': 'WebSite', name: 'Testers Playground', url: 'https://testersplayground.com/' });
 });
 
 test('search engines and Google’s ads know the site by its new address', async ({ request }) => {

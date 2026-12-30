@@ -37,7 +37,7 @@ public sealed class ToolkitTests : SoftlyTest
         await PlaywrightWait.ForPageReadyAsync(page, TimeSpan.FromSeconds(10));
 
         (await page.GetByTestId("page-title").InnerTextAsync()).ContainsText("API", "heading");
-        (await page.TitleAsync()).ContainsText("Practice Automation", "browser tab");
+        (await page.TitleAsync()).ContainsText("Testers Playground", "browser tab");
     }
 
     private sealed record Product(string name, decimal price);

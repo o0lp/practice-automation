@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Practice Automation is a website and an API that people use to practise test automation. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything, and [docs/architecture.md](docs/architecture.md) for how the parts fit together.
+Testers Playground is a website and an API that people use to practise test automation. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything, and [docs/architecture.md](docs/architecture.md) for how the parts fit together.
 
 ## Commands
 
@@ -19,6 +19,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 ## What to know
 
 - Test ids, page addresses and API replies are a public contract. Don’t rename or remove them.
+- The site is called Testers Playground since 2026-12-30, the owner’s choice. It was Practice Automation before. The repository, the ids on o0lp.com, the SOAP namespace, the signing key and the text of the sample PDF keep the old name, because people’s tests and links use them.
 - The site is at testersplayground.com. Its first address, practice-automation.o0lp.com, is in other people’s tests: it must answer by itself forever, never with a redirect. Both are in `publicDomain` of `site/assets/site.js`.
 - Define API routes only with `route()` in `src/routes/`. `/openapi.json` is generated from those definitions. Never write it by hand.
 - Every element needs a `data-testid`, also in scripts. A test fails without one.

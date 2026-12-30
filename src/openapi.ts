@@ -58,7 +58,7 @@ export function openApi(definitions: Definition[], version: string) {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'Practice Automation API', version,
+      title: 'Testers Playground API', version,
       description: 'An API for practising API test automation. All data is made up.\n\nSend `X-Sandbox-Id: <any id you like>` with every request to get your own private copy of the data. Without it you share one public sandbox with everyone else.\n\nErrors use `application/problem+json` (RFC 9457).',
       license: { name: 'MIT', identifier: 'MIT' },
     },
