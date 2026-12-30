@@ -1,14 +1,13 @@
-// Counts visits with Google Analytics, on the public site only. Copies at another address never report here.
-// Pages with ads use visitors.js instead. A visitor who said no there, or on another o0lp.com site, isn't counted here either.
+// Counts visits with Google Analytics, on our own addresses only. Copies at another address never report here.
+// Pages with ads use visitors.js instead. A visitor who said no there, or on another site of the same domain, isn't counted here either.
 // Automated browsers are left out, so nothing extra runs in a visitor's tests and the numbers are about people.
-import { byId, h } from '/assets/site.js';
+import { byId, h, publicDomain } from '/assets/site.js';
 
-const HOST = 'practice-automation.o0lp.com';
 const ID = 'G-E60BNN29BN';
 // The EEA, the United Kingdom and Switzerland, where analytics cookies need consent. We don't ask, so we don't set them there.
 const NO_COOKIES = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ');
 
-if (location.hostname === HOST && !navigator.webdriver && !navigator.globalPrivacyControl && !/(?:^|; )o0lp_privacy=denied/.test(document.cookie)) {
+if (publicDomain && !navigator.webdriver && !navigator.globalPrivacyControl && !/(?:^|; )o0lp_privacy=denied/.test(document.cookie)) {
   window.dataLayer = window.dataLayer ?? [];
   // Google's script reads the arguments object itself, so this can't be an arrow function with rest parameters.
   window.gtag = function gtag() { window.dataLayer.push(arguments); };
@@ -28,12 +27,12 @@ if (location.hostname === HOST && !navigator.webdriver && !navigator.globalPriva
   document.head.append(script);
 }
 
-// One answer covers every o0lp.com site: visitors.js and the other sites read the same cookie.
+// One answer covers the whole domain: visitors.js and the other o0lp.com sites read the same cookie.
 function choose(answer) {
-  document.cookie = `o0lp_privacy=${answer}; path=/; max-age=15552000; samesite=lax; domain=o0lp.com; secure`;
+  document.cookie = `o0lp_privacy=${answer}; path=/; max-age=15552000; samesite=lax; domain=${publicDomain}; secure`;
   if (answer === 'denied') {
     for (const [name] of document.cookie.split('; ').map((cookie) => cookie.split('=')).filter(([name]) => name.startsWith('_ga'))) {
-      for (const domain of ['', '; domain=o0lp.com', `; domain=${HOST}`]) document.cookie = `${name}=; path=/; max-age=0${domain}`;
+      for (const domain of ['', `; domain=${publicDomain}`, `; domain=${location.hostname}`]) document.cookie = `${name}=; path=/; max-age=0${domain}`;
     }
   }
   // Only a fresh page stops a script that already runs.
@@ -50,6 +49,6 @@ function ask() {
   dialog.showModal();
 }
 
-if (location.hostname === HOST && !navigator.webdriver) {
+if (publicDomain && !navigator.webdriver) {
   byId('site-footer').append(h('button', { type: 'button', class: 'quiet', 'data-testid': 'privacy-choices', onclick: ask }, 'Privacy choices'));
 }

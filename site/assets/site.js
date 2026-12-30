@@ -30,6 +30,9 @@ function readSandbox() {
 }
 export const sandbox = readSandbox();
 
+/** Our own addresses, with the domain that the privacy choice counts for. Empty on a copy at another address. */
+export const publicDomain = new Map([['testersplayground.com', 'testersplayground.com'], ['practice-automation.o0lp.com', 'o0lp.com']]).get(location.hostname);
+
 /** Calls the practice API. Never throws for an error status: check `ok`. */
 export async function api(path, { method = 'GET', body, headers = {}, signal } = {}) {
   const response = await fetch(`/api${path}`, {
@@ -100,4 +103,9 @@ const checkKey = `ticked:${location.pathname}`;
 for (const box of checks) {
   box.checked = saved.get(checkKey, []).includes(checkText(box));
   box.addEventListener('change', () => saved.set(checkKey, checks.filter((each) => each.checked).map(checkText)));
+}
+
+// People at the first address learn about the new one. Nobody is sent there by itself: tests use the first address, and what people ticked is saved there.
+if (location.hostname === 'practice-automation.o0lp.com' && !navigator.webdriver) {
+  byId('site-footer').append(h('a', { 'data-testid': 'new-address-link', href: `https://testersplayground.com${location.pathname}` }, 'New address: testersplayground.com'));
 }

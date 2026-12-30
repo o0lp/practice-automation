@@ -16,6 +16,8 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 ## Upkeep
 
+- [ ] **The site at testersplayground.com (Site).** Asked for by the owner on 2026-12-30, who bought the domain. Built: both addresses answer with the same pages and API, search engines are told the new one, and visits count at both. Acceptance criteria: all suites pass at testersplayground.com and the smoke suite at practice-automation.o0lp.com, which answers without a redirect; www.testersplayground.com forwards; Privacy choices works at the new address; Search Console has the sitemap.
+- [ ] **Decide on the name (Site).** The site is still called Practice Automation at its new address. Acceptance criteria: the owner said whether it becomes Testers Playground; if so, every page, the API document, the tests and o0lp.com have it.
 - [x] **Copyright notice (Site).** Asked for by the owner on 2026-12-27. Done that day: every page shows “© 2026 o0lp” at the bottom, and a test checks it.
 - [x] **Keep one flood from stopping every API (API).** Asked for by the owner on 2026-12-27. Done that day: one address gets 1,500 API requests a minute, in front of the sandboxes. A test on a local copy gets a 429 after that while another address still gets an answer, and the suites passed on the live site with the limit on. The live site itself was not flooded.
 
