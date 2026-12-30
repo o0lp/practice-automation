@@ -1,0 +1,86 @@
+<!--{"title": "Test cases for a login page", "order": 4, "searchTitle": "Test cases for a login page: a list to copy | Testers Playground", "summary": "What to check on a login page, from wrong passwords and lockouts to security and accessibility, and which cases to automate.",
+"sources": [["OWASP: Authentication Cheat Sheet", "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"], ["NIST SP 800-63B-4: Authentication and Authenticator Management", "https://pages.nist.gov/800-63-4/sp800-63b.html"]]}-->
+<p>A login page has two fields and one button, and still needs around thirty checks. Most of them are about what happens when something is wrong. You can try nearly all of them on the <a href="/practice/login">practice login</a>, which has a locked user, a slow one and one with a second step.</p>
+<h2>What can happen</h2>
+<p>Start with the ways through, not with the fields. Each arrow below needs at least one test.</p>
+{{diagram:login-states}}
+<h2>Signing in works</h2>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>Correct username and password</td><td>The account page opens and shows the right person.</td></tr>
+<tr><td>Press Enter in the password field</td><td>The same as the button.</td></tr>
+<tr><td>Open a protected page first, then sign in</td><td>You arrive at the page that you asked for.</td></tr>
+<tr><td>Reload after signing in</td><td>You are still signed in.</td></tr>
+<tr><td>Username in capitals</td><td>What the specification says. If it says nothing, ask.</td></tr>
+<tr><td>Sign out, then press Back</td><td>No private data can be used or loaded again.</td></tr>
+</tbody></table></div>
+<h2>Signing in is refused</h2>
+<div class="scroll"><table><thead><tr><th>Test</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>Right username, wrong password</td><td>An error, and nobody is signed in.</td></tr>
+<tr><td>Username that doesn’t exist</td><td>Exactly the same error as for a wrong password.</td></tr>
+<tr><td>Password with different capitals</td><td>Refused. Passwords are case-sensitive.</td></tr>
+<tr><td>Username empty, password empty, both empty</td><td>A message beside each empty field.</td></tr>
+<tr><td>Locked or unverified account</td><td>What the specification says. OWASP advises the same general error here too.</td></tr>
+<tr><td>The old password after a change</td><td>Refused.</td></tr>
+<tr><td>Any failed attempt</td><td>The username stays in its field, and the password never appears in the address.</td></tr>
+</tbody></table></div>
+<p>The practice login tells you openly that a user is locked, so that your tests have something to check. A real site gives an attacker a hint that way. That makes it a good question to raise in a review.</p>
+<h2>Too many attempts</h2>
+<p>These are <a href="/glossary#boundary-value-analysis">boundary values</a>. If five wrong passwords lock the account, test the fourth, the fifth and the one after it.</p>
+<ul>
+<li>After four wrong passwords, the right one still works, and the count starts again.</li>
+<li>After five, even the right password is refused.</li>
+<li>When the lock ends, the right password works again. The practice login locks for 30 seconds.</li>
+<li>The lock belongs to the account. It also holds in another browser.</li>
+<li>Resetting the password still works while the account is locked, so nobody can shut a person out for good.</li>
+</ul>
+<h2>The password field</h2>
+<p>Many old test cases ask for a capital letter, a number and a symbol. The US standards institute NIST now tells sites not to demand that, and not to make people change passwords on a schedule. Check these instead:</p>
+<ul>
+<li>The password is hidden while you type, and can be shown on request.</li>
+<li>Pasting works, and a password manager can fill in both fields.</li>
+<li>A long password works. NIST advises to allow at least 64 characters.</li>
+<li>Spaces and letters such as <code>é</code> work, and nothing is cut off without a message.</li>
+</ul>
+<p>How short a password may be belongs to the <a href="/practice/register">registration page</a>. The login page only compares.</p>
+<h2>The second step</h2>
+<ul>
+<li>The right code signs you in, and a wrong one doesn’t.</li>
+<li>An old code is refused.</li>
+<li>Going straight to the account page after the password, without the code, doesn’t work.</li>
+<li>Guessing codes is limited, like guessing passwords.</li>
+</ul>
+<p>The user <code>twofactor</code> on the practice login has a published secret, so a test can calculate the code by itself.</p>
+<h2>Security checks that a tester can do</h2>
+<p>These need no special tool, only the network tab of the browser. Test only systems that you are allowed to test.</p>
+<ul>
+<li>The page and its request use <code>https</code>.</li>
+<li>The password isn’t in the address, in the browser’s storage or in a log.</li>
+<li>The answer takes about as long for an unknown user as for a wrong password. A clear difference tells an attacker which names exist.</li>
+<li><code>' OR '1'='1</code> as a username gives the normal error, not a success and not a crash.</li>
+<li>After signing out, the old session or token no longer works in a request to the API.</li>
+</ul>
+<h2>For everybody</h2>
+<ul>
+<li>You can sign in with the keyboard alone, and always see where you are.</li>
+<li>A screen reader says the name of each field, and reads the error when it appears.</li>
+<li>At 200% zoom and on a small phone, nothing is cut off.</li>
+<li>With a slow network, a second click doesn’t send a second request. Try the user <code>slow</code>.</li>
+<li>With no network, the page says so instead of waiting forever.</li>
+</ul>
+<h2>Which ones to automate</h2>
+<p>Not all of them, and not all in a browser. <a href="/testing-pyramid">The testing pyramid</a> gives the rule: test each thing as low as you can.</p>
+<div class="scroll"><table><thead><tr><th>Where</th><th>Which cases</th><th>Why</th></tr></thead><tbody>
+<tr><td>Browser</td><td>One successful login, one wrong password, the empty fields, the second step</td><td>Only the page can show that it handles them.</td></tr>
+<tr><td>API</td><td>Every other refusal, lockout, old codes, sessions after signing out</td><td>The server decides these. A request is faster and fails for fewer reasons.</td></tr>
+<tr><td>By hand</td><td>Password managers, screen readers, whether the messages help</td><td>They need a person, or a tool outside the page.</td></tr>
+</tbody></table></div>
+<p>All other tests need a signed-in user too. Don’t send each of them through the login page. Sign in through the API once and start from there, as in <a href="/learn/test-data">Give each test its own data</a>.</p>
+<h2>How to write one down</h2>
+<p>A <a href="/glossary#test-case">test case</a> needs a name, a start, steps and one clear result. Here is the most forgotten one:</p>
+<div class="scroll"><table><tbody>
+<tr><th>Name</th><td>The fifth wrong password locks the account</td></tr>
+<tr><th>Start</th><td>The user <code>standard</code> has no failed attempts. Reset your data at the bottom of the page.</td></tr>
+<tr><th>Steps</th><td>Enter a wrong password five times. Then enter the right one, <code>Practice123!</code>.</td></tr>
+<tr><th>Expected</th><td>The right password is refused, and the message says how long to wait.</td></tr>
+</tbody></table></div>
+<p>Next: automate the first ones with <a href="/learn/your-first-test">Your first test</a>, or practise on <a href="/practice/forgot-password">Forgot password</a>, which has just as many ways to go wrong.</p>

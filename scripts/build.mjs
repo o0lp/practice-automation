@@ -1,8 +1,10 @@
 // Turns site/ into the static files in dist/, and writes the OpenAPI document from the API's own route definitions.
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import mermaid from 'mermaid';
 import { allRoutes } from '../src/definitions.ts';
 import { openApi } from '../src/openapi.ts';
+import { writeSitemap } from './dates.mjs';
 import { PIPELINES } from './pipelines.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -348,11 +350,7 @@ ${path}
   Referrer-Policy: strict-origin-when-cross-origin
 `).join('')}`);
 const indexed = ['/', '/learn', '/guide', '/api-docs', ...reference.map(({ path }) => path), ...lessons.map(({ path }) => path), ...pages.map(({ path }) => path)];
-await writeFile(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexed.map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}
-</urlset>
-`);
+await writeSitemap({ address: SITE, out: fileURLToPath(dist), files: Object.fromEntries(indexed.map((path) => [path, path === '/' ? 'index.html' : `${path.slice(1)}.html`])) });
 await writeFile(at('dist/robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 await writeFile(at('dist/ads.txt'), `google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 console.log(`Built ${pages.length} practice pages, ${lessons.length} lessons, ${reference.length} reference pages and ${allRoutes.length} API routes.`);

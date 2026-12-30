@@ -74,4 +74,20 @@ public sealed class ReferenceTests : BrowserTest
             (await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()")).Contains("def test_").IsTrue("copied code");
         }
     }
+
+    [Test]
+    public async Task The_page_about_smoke_tests_shows_how_to_run_only_those()
+    {
+        await OpenAsync("/smoke-sanity-and-regression-testing");
+        var block = Get("code-run");
+        await block.GetByTestId("code-language").SelectOptionAsync("playwright-csharp");
+        var shown = block.GetByTestId("code-text").Filter(new() { Visible = true });
+        await Expect(shown).ToContainTextAsync("dotnet test --filter TestCategory=Smoke");
+        using (await UseClipboardAsync())
+        {
+            await block.GetByTestId("code-copy").ClickAsync();
+            await Expect(block.GetByTestId("code-copy")).ToHaveTextAsync("Copied");
+            (await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()")).Contains("TestCategory=Smoke").IsTrue("copied command");
+        }
+    }
 }
