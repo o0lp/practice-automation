@@ -14,6 +14,7 @@ The site runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/
 | `site/assets/inspect.js` | The element inspector |
 | `site/assets/visitors.js` | Ads and analytics for people, on the pages they read |
 | `site/assets/analytics.js` | Analytics on all other pages |
+| `site/assets/first-visit.js` | Offers people a short tour on the start page, once. `tour.js` and `tour.css` are the same files on all o0lp sites: change them in [o0lp/o0lp-site](https://github.com/o0lp/o0lp-site/blob/main/docs/tour.md) first |
 | `scripts/pipelines.mjs` | Writes the pipeline files that the course shows |
 | `scripts/build.mjs` | Turns `site/` into `dist/`, and writes `/openapi.json` and `/catalog.json` |
 | `src/index.ts` | The entry point, and the `Sandbox` class that stores data |

@@ -34,6 +34,7 @@ Never run `npm run deploy` unless you were asked to deploy.
 - The content security policy in `site/_headers` blocks inline scripts and other sites, except for Google Analytics. Put scripts in files. Pages with ads get a wider policy from `scripts/build.mjs`.
 - Never put ads on a practice page or a lesson with exercises.
 - `site/assets/analytics.js` and `visitors.js` must never run in an automated browser or on an address that isn’t ours. Visitors’ tests would see its requests.
+- The tour in `site/assets/first-visit.js` asks only people, on the start page, once: never an automated browser, a page inside another one (Cypress), a practice page or a lesson. When you change the start page, check its steps.
 - Build elements with `h()` from `/assets/site.js`. Never put user input into `innerHTML`.
 - Bugs in `bug-hunt`, `accessibility`, `links` and `page-errors` are there on purpose, and tests check for them. Don’t fix them.
 - All o0lp sites share the daily limits of one free Cloudflare account. Keep pages static, keep work out of the sandbox where it needs no data, and don’t make a page ask the API again and again.
