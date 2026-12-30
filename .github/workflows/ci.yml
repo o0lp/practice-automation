@@ -176,6 +176,9 @@ jobs:
         run: npm ci
       - if: ${{ steps.secrets.outputs.present }}
         run: npm run deploy
+        env:
+          # Compares the pages with those online, to date the changed ones in the sitemap.
+          SITEMAP_DATES: true
 
   # Runs after each deployment, and on any branch when the workflow is started by hand.
   live:

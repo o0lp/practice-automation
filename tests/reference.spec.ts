@@ -47,7 +47,8 @@ test('every diagram is used, drawn and described', async ({ page }) => {
       expect((await image.getAttribute('aria-label'))!.length).toBeGreaterThan(60);
     }
   }
-  expect(seen.sort()).toEqual(names('diagrams', '.mmd').sort());
+  // Two pages may show the same one.
+  expect([...new Set(seen)].sort()).toEqual(names('diagrams', '.mmd').sort());
 });
 
 test('search engines can read each term', async ({ request }) => {

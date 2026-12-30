@@ -1,0 +1,45 @@
+<!--{"title": "Smoke, sanity and regression testing", "order": 5, "searchTitle": "Smoke, sanity and regression testing: the difference | Testers Playground", "summary": "What each of the three answers, how long it takes and when it runs, shown with the same shop and the same bug fix.",
+"sources": [["ISTQB Foundation Level syllabus 4.0.1", "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"]]}-->
+<p>The three answer different questions. A <strong>smoke test</strong> asks whether the product works at all. A <strong>sanity test</strong> asks whether one change does what it should. A <strong>regression test</strong> asks whether everything else still works.</p>
+<h2>The difference in one table</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Smoke</th><th>Sanity</th><th>Regression</th></tr></thead><tbody>
+<tr><th>Question</th><td>Is it worth testing further?</td><td>Does this change make sense?</td><td>Did the change break anything else?</td></tr>
+<tr><th>Covers</th><td>The few journeys that matter most</td><td>One area, a little deeper</td><td>Everything that worked before</td></tr>
+<tr><th>Takes</th><td>A few minutes</td><td>Minutes, often by hand</td><td>From minutes to hours</td></tr>
+<tr><th>Runs</th><td>After every build and deployment</td><td>After a fix or a small change</td><td>On a change, each night or before a release</td></tr>
+<tr><th>If it fails</th><td>Stop, and don’t start the rest</td><td>Give the change back</td><td>Find out which change did it</td></tr>
+<tr><th>Automated</th><td>Always</td><td>Sometimes</td><td>As much as possible</td></tr>
+</tbody></table></div>
+<p>The times are typical, not a rule. A small product can run its whole regression suite in the time of somebody else’s smoke test.</p>
+<h2>One example</h2>
+<p>The <a href="/practice/shop">practice shop</a> gets a fix: a coupon was taken off twice. A new version is deployed.</p>
+<ol>
+<li><strong>Smoke.</strong> The shop opens, a product goes into the cart, and an order can be placed. Two minutes, by itself. If the shop doesn’t open, nobody needs to look at coupons.</li>
+<li><strong>Confirmation.</strong> Repeat the exact steps from the bug report. The coupon is taken off once.</li>
+<li><strong>Sanity.</strong> Look around the fix: a coupon that doesn’t exist, a second coupon, and a coupon in an empty cart.</li>
+<li><strong>Regression.</strong> Run the suite. It finds that the tax is now counted before the coupon. The fix was right, and still broke something.</li>
+</ol>
+<p>The bug is made up. The order isn’t: cheap questions first, because each one can save you the next.</p>
+<h2>Where each one runs</h2>
+{{diagram:when-tests-run}}
+<p>The usual way is one set of tests with labels, not three sets. A smoke test is a regression test that also has the label <code>smoke</code>. <a href="/learn/run-tests-in-a-pipeline">Run tests in a pipeline</a> shows how to run only those, in every language of the course.</p>
+{{commands:run}}
+<h2>What to put in a smoke suite</h2>
+<ul>
+<li>Take the five to ten journeys that would make you take the product offline if they broke.</li>
+<li>Check that the parts are connected: the page, the API, the database, and signing in.</li>
+<li>Leave out rare cases and exact texts. A smoke test must not fail because somebody changed a word.</li>
+<li>Don’t accept a <a href="/glossary#flaky-test">flaky</a> one. If people get used to a red smoke test, it no longer stops anything.</li>
+<li>On the live site, only read, or clean up after yourself.</li>
+</ul>
+<h2>When the regression suite gets too long</h2>
+<ul>
+<li><a href="/glossary#parallel-tests">Run tests in parallel</a>, which needs tests that don’t share data.</li>
+<li>Move checks from the browser to the API. <a href="/testing-pyramid">The testing pyramid</a> explains how to choose.</li>
+<li>Run the part that belongs to the change first, and everything at night.</li>
+<li>Delete tests that check the same thing twice.</li>
+</ul>
+<h2>Don’t argue about sanity</h2>
+<p>Smoke and regression mean nearly the same everywhere. Sanity doesn’t. Some teams and glossaries use it as another name for a smoke test. Others use it as on this page. In an interview, give your definition and say that both exist. In a team, write down what you mean and move on.</p>
+<p>Retesting a fixed bug has its own name, <a href="/glossary#confirmation-test">confirmation testing</a>. It is often called regression testing by mistake.</p>
+<p>Next: <a href="/learn/full-regression">the lesson about full regression</a> builds a suite that says what it doesn’t cover.</p>

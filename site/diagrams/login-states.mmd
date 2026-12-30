@@ -1,0 +1,16 @@
+%% alt: A chart of a login. From signed out, a correct password leads to signed in, or to a code when the account has a second step. A correct code leads to signed in. A wrong password leads back to signed out, and the fifth one to locked. After a wait, locked leads back to signed out. Signing out leads from signed in to signed out.
+%% caption: Every arrow is a test. The missing arrow from locked to signed in is one too.
+flowchart TD
+  O["Signed out"] -->|"Correct password"| I["Signed in"]
+  O -->|"Correct password,<br/>second step on"| C["Asked for a code"]
+  C -->|"Correct code"| I
+  O -->|"Wrong password"| O
+  O -->|"Fifth wrong<br/>password"| L["Locked"]
+  L -->|"30 seconds later"| O
+  I -->|"Sign out"| O
+  classDef good fill:#dff1ec,stroke:#0c6b58
+  classDef wait fill:#fff1cc,stroke:#8a6500
+  classDef bad fill:#fbe9e6,stroke:#a92a1d
+  class I good
+  class C wait
+  class L bad
