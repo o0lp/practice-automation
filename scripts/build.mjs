@@ -66,6 +66,8 @@ const nav = (current) => [{ id: 'learn', name: 'Learn', pages: lessons }, { id: 
 ${group.pages.map((page) => `<li data-testid="nav-item"><a data-testid="nav-${page.slug}" href="${page.path}"${page.path === current ? ' aria-current="page"' : ''}>${escape(page.title)}</a></li>`).join('\n')}
 </ul></details>`).join('');
 
+// The same id as in config.json of o0lp-site. It isn't a secret. Google asks for it at every domain that has ads.
+const ADSENSE = 'ca-pub-5584593200127645';
 const languages = 'C#, Java, Python, TypeScript and JavaScript';
 
 /** What search engines and link previews read. `data` is a schema.org object. */
@@ -73,7 +75,7 @@ function searchTags({ searchTitle, description, path, data }) {
   const tags = { 'og:site_name': 'Practice Automation', 'og:type': 'website', 'og:title': searchTitle, 'og:description': description, 'og:url': SITE + path, 'og:image': `${SITE}/assets/share.png`, 'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': 'Practice Automation: learn and practise test automation' };
   return `<link rel="canonical" href="${SITE}${path}">
 ${Object.entries(tags).map(([name, content]) => `<meta property="${name}" content="${escape(content)}">`).join('\n')}
-<meta name="twitter:card" content="summary_large_image">${data ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}</script>` : ''}`;
+<meta name="twitter:card" content="summary_large_image">${path === '/' ? `\n<meta name="google-adsense-account" content="${ADSENSE}">` : ''}${data ? `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c')}</script>` : ''}`;
 }
 
 const breadcrumbs = (...steps) => ({ '@type': 'BreadcrumbList', itemListElement: steps.map(([name, path], index) => ({ '@type': 'ListItem', position: index + 1, name, item: SITE + path })) });
@@ -352,4 +354,5 @@ ${indexed.map((path) => `<url><loc>${SITE}${path}</loc></url>`).join('\n')}
 </urlset>
 `);
 await writeFile(at('dist/robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+await writeFile(at('dist/ads.txt'), `google.com, ${ADSENSE.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 console.log(`Built ${pages.length} practice pages, ${lessons.length} lessons, ${reference.length} reference pages and ${allRoutes.length} API routes.`);

@@ -173,7 +173,17 @@ test('Google gets an icon that it can show, and the name of the site', async ({ 
   expect(icon.headers()['content-type']).toBe('image/png');
   const bytes = await icon.body();
   expect([bytes.readInt32BE(16), bytes.readInt32BE(20)]).toEqual([192, 192]);
-  expect(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!)).toMatchObject({ '@type': 'WebSite', name: 'Practice Automation', url: 'https://practice-automation.o0lp.com/' });
+  expect(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]!)).toMatchObject({ '@type': 'WebSite', name: 'Practice Automation', url: 'https://testersplayground.com/' });
+});
+
+test('search engines and Google’s ads know the site by its new address', async ({ request }) => {
+  const start = await (await request.get('/')).text();
+  expect(start).toContain('<meta name="google-adsense-account" content="ca-pub-5584593200127645">');
+  expect(await (await request.get('/ads.txt')).text()).toBe('google.com, pub-5584593200127645, DIRECT, f08c47fec0942fa0\n');
+  expect(await (await request.get('/guide')).text()).toContain('<link rel="canonical" href="https://testersplayground.com/guide">');
+  expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://testersplayground.com/sitemap.xml');
+  const addresses = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>(.*?)<\/loc>/g)].map(([, address]) => new URL(address!).origin);
+  expect(new Set(addresses)).toEqual(new Set(['https://testersplayground.com']));
 });
 
 test('link previews have a picture, and parts of pages stay out of search results', async ({ request }) => {
@@ -183,8 +193,8 @@ test('link previews have a picture, and parts of pages stay out of search result
   expect(await (await request.get('/practice/nope')).text()).toContain('<meta name="robots" content="noindex">');
 });
 
-test.describe('analytics', () => {
-  const site = 'https://practice-automation.o0lp.com';
+// The first address is in people's tests, so the site keeps answering there.
+for (const [site, domain] of [['https://testersplayground.com', 'testersplayground.com'], ['https://practice-automation.o0lp.com', 'o0lp.com']] as const) test.describe(`analytics at ${site}`, () => {
 
   /** Opens the public address, served from the copy under test, and returns the Google requests it makes. */
   async function open(page: Page, baseURL: string, path: string) {
@@ -215,7 +225,7 @@ test.describe('analytics', () => {
 
   test('a visitor who said no on a page with ads is not counted anywhere', async ({ page, baseURL, context }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
-    await context.addCookies([{ name: 'o0lp_privacy', value: 'denied', domain: '.o0lp.com', path: '/' }]);
+    await context.addCookies([{ name: 'o0lp_privacy', value: 'denied', domain: `.${domain}`, path: '/' }]);
     expect(await open(page, baseURL!, '/')).toEqual([]);
   });
 
@@ -227,15 +237,15 @@ test.describe('analytics', () => {
     const requests = await open(page, baseURL!, '/practice/buttons');
     expect(requests).toHaveLength(1);
     await context.addCookies([
-      { name: '_ga', value: '1', domain: '.o0lp.com', path: '/' },
-      { name: '_ga_E60BNN29BN', value: '1', domain: '.practice-automation.o0lp.com', path: '/' },
+      { name: '_ga', value: '1', domain: `.${domain}`, path: '/' },
+      { name: '_ga_E60BNN29BN', value: '1', domain: `.${new URL(site).hostname}`, path: '/' },
     ]);
     const answer = async (id: string, value: string) => {
       await page.getByTestId('privacy-choices').click();
       await Promise.all([page.waitForEvent('load'), page.getByTestId(id).click()]);
       await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
       const cookies = (await context.cookies(site)).filter(({ name }) => /^(_ga|o0lp_privacy)/.test(name));
-      expect(cookies.map(({ name, value, domain }) => `${name}=${value} ${domain}`)).toEqual([`o0lp_privacy=${value} .o0lp.com`]);
+      expect(cookies.map(({ name, value, domain }) => `${name}=${value} ${domain}`)).toEqual([`o0lp_privacy=${value} .${domain}`]);
     };
     await answer('privacy-denied', 'denied');
     expect(requests, 'after refusing').toHaveLength(1);
@@ -243,19 +253,14 @@ test.describe('analytics', () => {
     expect(requests, 'after agreeing').toHaveLength(2);
   });
 
-  test('ads are only on pages that people read', async ({ request }) => {
-    const ads = async (path: string) => {
-      const response = await request.get(path);
-      const policy = response.headers()['content-security-policy'];
-      const [visitors, analytics] = await response.text().then((html) => [html.includes('/assets/visitors.js'), html.includes('/assets/analytics.js')]);
-      expect(visitors, path).toBe(!analytics);
-      // Two policies would both apply, and the strict one would block the ads.
-      expect(policy.match(/object-src/g), path).toHaveLength(1);
-      expect(policy.includes("default-src 'self'"), path).toBe(!visitors);
-      return visitors;
-    };
-    for (const path of ['/guide', '/learn', '/learn/test-data', ...reference]) expect(await ads(path), path).toBe(true);
-    for (const path of ['/', '/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe(false);
+  test('only the first address tells people about the new one, and never a test', async ({ page, baseURL }) => {
+    const link = page.getByTestId('new-address-link');
+    await open(page, baseURL!, '/practice/buttons?sandbox=mine');
+    await expect(link).toHaveCount(0);
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    await open(page, baseURL!, '/practice/buttons?sandbox=mine');
+    if (domain === 'o0lp.com') await expect(link).toHaveAttribute('href', 'https://testersplayground.com/practice/buttons');
+    else await expect(link).toHaveCount(0);
   });
 
   test('pages with ads load the shared script for people, and nothing in automated browsers', async ({ page, baseURL }) => {
@@ -270,12 +275,27 @@ test.describe('analytics', () => {
     await expect(page.getByTestId('privacy-choices')).toBeVisible();
     await expect.poll(() => shared).toEqual(['https://o0lp.com/shared/site.js']);
   });
+});
 
-  test('stays off on a copy at another address', async ({ page, baseURL }) => {
-    test.skip(baseURL === site, 'This is the public address.');
-    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
-    expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
-  });
+test('ads are only on pages that people read', async ({ request }) => {
+  const ads = async (path: string) => {
+    const response = await request.get(path);
+    const policy = response.headers()['content-security-policy'];
+    const [visitors, analytics] = await response.text().then((html) => [html.includes('/assets/visitors.js'), html.includes('/assets/analytics.js')]);
+    expect(visitors, path).toBe(!analytics);
+    // Two policies would both apply, and the strict one would block the ads.
+    expect(policy.match(/object-src/g), path).toHaveLength(1);
+    expect(policy.includes("default-src 'self'"), path).toBe(!visitors);
+    return visitors;
+  };
+  for (const path of ['/guide', '/learn', '/learn/test-data', ...reference]) expect(await ads(path), path).toBe(true);
+  for (const path of ['/', '/api-docs', '/learn/find-locators', ...slugs.map((slug) => `/practice/${slug}`)]) expect(await ads(path), path).toBe(false);
+});
+
+test('analytics stays off on a copy at another address', async ({ page, baseURL }) => {
+  test.skip(/\/\/(testersplayground\.com|practice-automation\.o0lp\.com)/.test(baseURL!), 'This is one of our addresses.');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  expect(await page.evaluate(() => 'dataLayer' in window)).toBe(false);
 });

@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  LIVE_URL: ${{ inputs.live_url || 'https://practice-automation.o0lp.com' }}
+  LIVE_URL: ${{ inputs.live_url || 'https://testersplayground.com' }}
   WRANGLER_SEND_METRICS: false
 
 jobs:
@@ -228,6 +228,13 @@ jobs:
         working-directory: automation
         env:
           BASE_URL: ${{ env.LIVE_URL }}
+      # People have the first address in their tests, so it has to keep working.
+      - run: dotnet run --project Runner -c Release --no-build -- smoke
+        if: ${{ !cancelled() && !inputs.live_url }}
+        working-directory: automation
+        env:
+          BASE_URL: https://practice-automation.o0lp.com
+          RESULTS_DIRECTORY: results/smoke-first-address
       - name: Show the results
         if: ${{ !cancelled() }}
         run: cat automation/results/*/summary.md automation/results/*/coverage.md >> "$GITHUB_STEP_SUMMARY"
