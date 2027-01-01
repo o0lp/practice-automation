@@ -51,7 +51,9 @@ public sealed class ReferenceTests : BrowserTest
             {
                 await diagram.GetByTestId("diagram-copy").ClickAsync();
                 await Expect(diagram.GetByTestId("diagram-copy")).ToHaveTextAsync("Copied");
-                (await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()")).IsEqualTo(await source.TextContentAsync(), $"copied diagram on {page.Path}");
+                var copied = await Page.EvaluateAsync<string>("() => navigator.clipboard.readText()");
+                var expected = await source.TextContentAsync() ?? throw new InvalidOperationException("Diagram source did not contain text.");
+                copied.Replace("\r\n", "\n", StringComparison.Ordinal).IsEqualTo(expected.Replace("\r\n", "\n", StringComparison.Ordinal), $"copied diagram on {page.Path}");
             }
         }
     }

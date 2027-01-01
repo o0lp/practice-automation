@@ -754,6 +754,31 @@ test.describe('apps', () => {
     await expect(page.getByTestId('transaction').first()).toContainText('-$100.25');
   });
 
+  test('the latest transaction filter wins when replies arrive out of order', async ({ page, visit }) => {
+    let releaseFirst!: () => void;
+    let markFirstStarted!: () => void;
+    const firstStarted = new Promise<void>((resolve) => { markFirstStarted = resolve; });
+    const holdFirst = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const firstFilter = /\/api\/accounts\/CHK-1001\/transactions\?from=2026-01-03$/;
+    await page.route(firstFilter, async (route) => {
+      markFirstStarted();
+      await holdFirst;
+      await route.continue();
+    });
+
+    await visit('bank');
+    const staleResponse = page.waitForResponse((response) => firstFilter.test(new URL(response.url()).pathname + new URL(response.url()).search));
+    await page.getByTestId('since').fill('2026-01-03');
+    await firstStarted;
+    await page.getByTestId('until').fill('2026-01-03');
+    await expect(page.getByTestId('transaction')).toHaveCount(1);
+
+    releaseFirst();
+    await staleResponse;
+    await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.getByTestId('transaction')).toHaveCount(1);
+  });
+
   test('a room is booked, then cancelled', async ({ page, visit }) => {
     await visit('hotel');
     await page.getByTestId('check-in').fill('2030-06-10');

@@ -1,5 +1,6 @@
 using Fetchly;
 using Fetchly.Extensions;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace PracticeAutomation.Suites.Support;
@@ -12,6 +13,7 @@ public sealed class ApiClient(string sandbox, Evidence evidence)
 {
     // Redirects and cookies are things to test here, so the client must not hide them.
     private static readonly FetchlyClient Client = new(new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }));
+    private static readonly HttpClient RawClient = new(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false });
 
     /// <summary>The id of the sandbox that every call uses.</summary>
     public string Sandbox { get; } = sandbox;
@@ -25,6 +27,30 @@ public sealed class ApiClient(string sandbox, Evidence evidence)
     public Task<Reply> PatchAsync(string path, object? body = null, int expect = 200, Action<ServiceRequest>? with = null) => SendAsync(HttpMethod.Patch, path, expect, body, with);
 
     public Task<Reply> DeleteAsync(string path, int expect = 204, Action<ServiceRequest>? with = null) => SendAsync(HttpMethod.Delete, path, expect, null, with);
+
+    /// <summary>Sends a raw POST body for protocol tests that cannot use JSON or a valid form.</summary>
+    public async Task<Reply> PostRawAsync(string path, string body, string contentType, int expect)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, Site.BaseUrl + path)
+        {
+            Content = new StringContent(body, Encoding.UTF8),
+        };
+        request.Content.Headers.ContentType = new(contentType);
+        request.Headers.Add("X-Sandbox-Id", Sandbox);
+
+        using var response = await RawClient.SendAsync(request);
+        var bytes = await response.Content.ReadAsByteArrayAsync();
+        var reply = new Reply((int)response.StatusCode, Encoding.UTF8.GetString(bytes), bytes, Headers(response));
+        var call = $"POST {path}";
+        reply.Status.IsEqualTo(expect, $"status of {call}");
+        if (reply.Status != expect)
+        {
+            Assert.Fail($"{call} answered {reply.Status}, not {expect}. {reply.Body[..Math.Min(300, reply.Body.Length)]}");
+        }
+
+        await CheckContractAsync(HttpMethod.Post, path, reply, call);
+        return reply;
+    }
 
     /// <summary>Signs in and returns the reply, which holds the tokens.</summary>
     public Task<Reply> SignInAsync(string username, string password = Site.Password, int expiresIn = 900, int expect = 200) =>
@@ -97,6 +123,10 @@ public sealed class ApiClient(string sandbox, Evidence evidence)
 
     private static Dictionary<string, string> Headers(ServiceResponse response) =>
         response.Headers.Concat(response.RawResponse.Message.Content.Headers)
+            .ToDictionary(header => header.Key, header => string.Join(", ", header.Value), StringComparer.OrdinalIgnoreCase);
+
+    private static Dictionary<string, string> Headers(HttpResponseMessage response) =>
+        response.Headers.Concat(response.Content.Headers)
             .ToDictionary(header => header.Key, header => string.Join(", ", header.Value), StringComparer.OrdinalIgnoreCase);
 }
 
