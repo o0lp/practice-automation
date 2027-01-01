@@ -220,6 +220,14 @@ public sealed class ProtocolTests : PracticeTest
     }
 
     [Test]
+    public async Task A_malformed_multipart_upload_is_a_bad_request()
+    {
+        var reply = await Api.PostRawAsync("/api/uploads", "not a multipart body", "multipart/form-data", 400);
+        reply.Header("content-type").IsEqualTo("application/problem+json");
+        reply.Text("title").IsEqualTo("Malformed multipart form");
+    }
+
+    [Test]
     public async Task Streams_and_events_arrive_in_order()
     {
         var lines = (await Api.GetAsync("/api/stream?count=4&intervalMs=10")).Body.TrimEnd().Split('\n').Select(line => JsonDocument.Parse(line).RootElement).ToList();

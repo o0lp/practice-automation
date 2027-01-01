@@ -164,6 +164,16 @@ test('files download in full or in part, and uploads are described', async ({ ap
   expect((await api.get('/api/negotiate', { headers: { accept: 'image/png' } })).status()).toBe(406);
 });
 
+test('malformed multipart uploads are rejected as client errors', async ({ api }) => {
+  const reply = await api.post('/api/uploads', {
+    data: 'not a multipart body',
+    headers: { 'content-type': 'multipart/form-data' },
+  });
+  expect(reply.status()).toBe(400);
+  expect(reply.headers()['content-type']).toContain('application/problem+json');
+  expect((await reply.json()).title).toBe('Malformed multipart form');
+});
+
 test('GraphQL reads, writes and reports errors', async ({ api }) => {
   const run = async (query: string, variables = {}) => (await api.post('/api/graphql', { data: { query, variables } })).json();
   expect((await run('{ products(category: "Bags", first: 2) { name } }')).data.products).toHaveLength(2);

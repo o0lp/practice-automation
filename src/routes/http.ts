@@ -268,11 +268,18 @@ export const httpRoutes: Definition[] = [
   }),
   route({
     method: 'post', path: '/api/uploads', tag: FILES, summary: 'Upload files', description: 'Send up to 5 files of 1 MB each as `file` in a multipart form. We read them, describe them and throw them away. Nothing is stored.', rawBody: 'multipart/form-data',
-    responses: { 201: { description: 'What we received', schema: z.object({ files: z.array(z.object({ name: z.string(), type: z.string(), size: z.int(), sha256: z.string() })) }) }, 413: 'Too large', 415: 'Not a multipart form', 422: 'No file, or too many' },
+    responses: { 201: { description: 'What we received', schema: z.object({ files: z.array(z.object({ name: z.string(), type: z.string(), size: z.int(), sha256: z.string() })) }) }, 400: 'Malformed multipart form', 413: 'Too large', 415: 'Not a multipart form', 422: 'No file, or too many' },
     handler: async ({ c }) => {
       if (!/^multipart\/form-data/i.test(c.req.header('content-type') ?? '')) throw new Problem(415, 'Unsupported media type', 'Send a multipart form.');
       if (Number(c.req.header('content-length') ?? 0) > 5.5 * 1024 * 1024) throw new Problem(413, 'Content too large', 'Send at most 5 files of 1 MB each.');
-      const files = (await c.req.raw.formData()).getAll('file').filter((value) => typeof value !== 'string') as unknown as File[];
+      let form: FormData;
+      try {
+        form = await c.req.raw.formData();
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        throw new Problem(400, 'Malformed multipart form', 'The multipart form could not be read.');
+      }
+      const files = form.getAll('file').filter((value) => typeof value !== 'string') as unknown as File[];
       if (files.length === 0 || files.length > 5) throw new Problem(422, 'Validation failed', files.length ? 'Send at most 5 files.' : 'Choose a file.', [{ field: 'file', message: files.length ? 'Send at most 5 files.' : 'Choose a file.' }]);
       if (files.some((file) => file.size > 1024 * 1024)) throw new Problem(413, 'Content too large', 'Each file can be at most 1 MB.');
       const described = await Promise.all(files.map(async (file) => {
